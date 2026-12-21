@@ -47,4 +47,4 @@ The library's JavaScript is served from `_content/TNagy.Blazor.BrowserAI/`; the 
 
 ## License
 
-Not yet chosen. See the repository before using the package.
+MIT. See [LICENSE](LICENSE).

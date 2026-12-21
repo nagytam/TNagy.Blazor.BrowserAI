@@ -8,6 +8,7 @@
     <Description>Razor components and services that list, load and chat with small language models running in the browser: Chrome's built-in model (Prompt API), WebLLM (WebGPU), Transformers.js, LiteRT-LM, wllama and WebNN, plus OpenAI-compatible endpoints.</Description>
     <PackageTags>blazor;razor;webassembly;blazor-server;ai;llm;browser-ai;webgpu;webllm;transformers-js;prompt-api;wllama;openai</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageProjectUrl>https://github.com/nagytam/TNagy.Blazor.BrowserAI</PackageProjectUrl>
     <RepositoryUrl>https://github.com/nagytam/TNagy.Blazor.BrowserAI</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
