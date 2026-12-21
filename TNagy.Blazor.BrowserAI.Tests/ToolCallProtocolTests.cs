@@ -130,4 +130,12 @@ public class ToolCallProtocolTests
         StringAssert.Contains(instructions, "<tool_call>");
         Assert.IsFalse(instructions.EndsWith('\n'));
     }
+
+    [TestMethod]
+    public void FormatResult_NameFromTheModelWithMarkup_IsEscapedInTheAttribute()
+    {
+        var text = ToolCallProtocol.FormatResult(new ToolInvocation("a\" b<c>", "{}", "x", IsError: true));
+
+        Assert.AreEqual("<tool_result name=\"a&quot; b&lt;c&gt;\" error=\"true\">\nx\n</tool_result>", text);
+    }
 }

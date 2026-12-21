@@ -36,7 +36,7 @@ to call from more than one continuation at a time:
 
 - **`BrowserModelService`.** `_gate` serialises loads and unloads and may be held across awaits. `_stateLock` guards the
   loaded-model list and the current model, and is held only for an await-free section. `Current` and `Loaded` read under that
-  lock and return snapshots. Events are raised after the lock is released.
+  lock and return snapshots. Events are raised after the lock is released. A model the browser fails to unload stays tracked, so a retry can release it.
 - **`OpenAiEndpointRegistry`.** The endpoint list is guarded by a lock and is never held across an await. A refresh works on a
   snapshot, so adding or removing an endpoint during a listing is safe. Each endpoint's result is read and written under its own
   lock.
@@ -44,6 +44,12 @@ to call from more than one continuation at a time:
   `Messages` returns a snapshot.
 - **`BrowserModelInstance` and `OpenAiModelInstance`.** Each serialises its own generations with a gate.
 - **`BrowserAiRuntime`.** The JS module is imported once, under a lock.
+
+## Known layering debt
+
+- `Models/` refers to types in `Runtime/` (`BrowserRuntimeFacts`, `BrowserProbeResult`, `BrowserModelCapabilities.Resolve`,
+  `BrowserHardwareProfile.From`). The namespaces are public API of the NuGet package, so moving them is a breaking change; the
+  plan is to move the probe and facts records into `Models/` in a major version.
 
 ## Open items
 

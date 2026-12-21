@@ -1,4 +1,3 @@
-using System.Net;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using TNagy.Blazor.BrowserAI.Chat;
 using TNagy.Blazor.BrowserAI.Runtime;
@@ -24,7 +23,7 @@ public class ThreadSafetyTests
                 removeId = null;
             }
 
-            return Json("{\"data\":[{\"id\":\"model-1\"}]}");
+            return StubHandler.Json("{\"data\":[{\"id\":\"model-1\"}]}");
         }));
 
         registry = new OpenAiEndpointRegistry(http);
@@ -48,7 +47,7 @@ public class ThreadSafetyTests
         var http = new HttpClient(new StubHandler(_ =>
         {
             seenDuringListing.Add(registry!.Endpoints.Count);
-            return Json("{\"data\":[{\"id\":\"a\"},{\"id\":\"b\"}]}");
+            return StubHandler.Json("{\"data\":[{\"id\":\"a\"},{\"id\":\"b\"}]}");
         }));
 
         registry = new OpenAiEndpointRegistry(http);
@@ -67,14 +66,5 @@ public class ThreadSafetyTests
             new BrowserChatSession(null!, [new CurrentTimeTool(), new CurrentTimeTool()]));
 
         StringAssert.Contains(error.Message, "current_time");
-    }
-
-    private static HttpResponseMessage Json(string body) =>
-        new(HttpStatusCode.OK) { Content = new StringContent(body, System.Text.Encoding.UTF8, "application/json") };
-
-    private sealed class StubHandler(Func<HttpRequestMessage, HttpResponseMessage> respond) : HttpMessageHandler
-    {
-        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
-            Task.FromResult(respond(request));
     }
 }
