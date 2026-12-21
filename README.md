@@ -31,21 +31,29 @@ Browsers do not expose a TPU to web pages, so the library does not detect one.
 
 ## Supported models
 
-The catalog lists these browser models by default. `BrowserModelOptions.Models` can replace or extend the list. Memory is the
+The catalog lists these browser models by default: Gemini Nano, every chat model in the WebLLM prebuilt list for
+`@mlc-ai/web-llm` 0.2.89 (the version the worker loads), and the Transformers.js, LiteRT-LM, wllama and WebNN models in the table. Embedding models and Base
+checkpoints are left out, and commented-out WebLLM entries are not listed. `BrowserModelOptions.Models` can replace or extend the list. Memory is the
 size the catalog declares for one model; a model that does not fit the memory budget is listed as blocked, not hidden.
 
 | Model | Runtime | Parameters | Type | Memory (MB) | Score |
 | --- | --- | --- | --- | --- | --- |
-| Gemini Nano | Chrome built-in (Prompt API) | 3.25 B | Instruct | not declared | 70 |
-| Gemma 4 E2B (LiteRT-LM) | LiteRT-LM | not declared | Instruct | 2600 | 75 |
-| Qwen 2.5 0.5B (GGUF, wllama) | wllama | 0.5 B | Instruct | 700 | 45 |
-| Qwen 2.5 0.5B | WebLLM | 0.5 B | Instruct | 945 | 45 |
-| Qwen 2.5 0.5B (ONNX, WebNN) | WebNN | 0.5 B | Instruct | 900 | 45 |
-| Qwen 3 0.6B | Transformers.js | 0.6 B | Reasoning | 900 | 55 |
-| Llama 3.2 1B | WebLLM | 1.2 B | Instruct | 1130 | 50 |
+| Gemini Nano | Chrome built-in (Prompt API) | 3.25 B | Instruct | not declared | 17.35 (estimated) |
+| Gemma 4 E2B (LiteRT-LM) | LiteRT-LM | not declared | Instruct | 2600 | 14.90 (estimated) |
+| Qwen 2.5 0.5B (GGUF, wllama) | wllama | 0.5 B | Instruct | 700 | 10.11 (benchmarked) |
+| WebLLM prebuilt models (167) | WebLLM | 0.1 to 70 B | Instruct or Reasoning | 360 to 31,153 | 2.82 to 43.41 (benchmarked, 106 models); 5.30 to 32.89 (estimated, 61 models) |
+| Qwen 2.5 0.5B (ONNX, WebNN) | WebNN | 0.5 B | Instruct | 900 | 10.11 (benchmarked) |
+| Qwen 3 0.6B | Transformers.js | 0.6 B | Reasoning | 900 | 8.80 (estimated) |
+| Llama 3.2 1B (WebLLM, q4f16) | WebLLM | 1.2 B | Instruct | 879 | 14.44 (benchmarked) |
 
-Scores are editorial estimates for ranking, not benchmarks. The model list is also extended by each OpenAI-compatible endpoint the
-visitor adds; endpoint models are not scored or ranked.
+A **benchmarked** score is a published benchmark result for the model, and `ScoreSource` names it. An **estimated** score is
+fitted from the benchmarked scores, so both sit on one scale: the fit is `score = 11.39 + 5.06 × ln(parameters in billions)`
+(R² 0.39, from the 108 benchmarked models). An estimate reflects size only, not model family or quality. The model list is also
+extended by each OpenAI-compatible endpoint the visitor adds; endpoint models are not scored or ranked.
+
+**Benchmarked scores** are the Open LLM Leaderboard v2 average (the mean of six normalized benchmarks) from the leaderboard dataset
+(`open-llm-leaderboard/contents`). They belong to the base checkpoint of each model, not to the quantized or converted build
+the catalog loads, so a build's own result can differ. The leaderboard's six normalized results are listed in `Benchmarks`.
 
 ### Published benchmarks
 
@@ -83,12 +91,18 @@ evaluation setting. The sources are the model cards on Hugging Face.
 The Gemma results are for the instruction-tuned `google/gemma-4-E2B-it`; the LiteRT-LM build in the catalog is a conversion of
 that model. The Llama results are from Meta's model card, read on a gated page.
 
-No benchmark results are published for these models in the catalog, so none are listed:
+The Gemma 3 1B and LFM2.5 1.2B Instruct results (in the catalog's `Benchmarks`) come from the publishers' own pages (Google's model card and Liquid AI's
+LFM2.5 announcement) and are vendor-reported. The Gemma 3 1B results are 0-shot, and the Gemma results are shown without a 5-shot
+MMLU figure because the card gives none for the 1B model.
+
+The Open LLM Leaderboard sub-results are in the `Benchmarks` of each benchmarked model in the catalog, not in the table above.
+
+No benchmark results are listed for these models, because no comparable published result was found:
 
 - **Gemini Nano:** Google and Chrome publish no benchmark scores for the built-in model.
-- **Qwen 2.5 0.5B** (WebLLM, GGUF and ONNX builds) and **Qwen 3 0.6B:** the model cards refer to the Qwen blog and technical
-  report for their results. The blog pages checked did not give a 0.5B or 0.6B score in text, and the Qwen 3 blog's benchmark
-  charts are images.
+- **Qwen 3 0.6B, Qwen 3 and Qwen 3.5 builds:** the Qwen 3 results differ between third-party sites, and the Qwen 3 blog's
+  charts are images. The Open LLM Leaderboard has no entry for them.
+- **SmolLM3 3B:** only partial, conflicting results were found across mirrors of its card.
 
 ## Install
 
@@ -116,9 +130,9 @@ The library's JavaScript is served from `_content/TNagy.Blazor.BrowserAI/`; the 
 
 ## Choosing a model
 
-Each catalog model has a `Type` (`Instruct` or `Reasoning`) and a `Score` (0 to 100). The scores are editorial estimates that
-rank the models by size and family; they are not measured benchmarks, so replace them in `BrowserModelOptions.Models` if you
-have your own.
+Each catalog model has a `Type` (`Instruct` or `Reasoning`) and a `Score`. The score is benchmarked (`ScoreIsBenchmarked` is
+true, with a `ScoreSource`) or estimated (`ScoreIsBenchmarked` is false). Estimated scores follow the size fit above. Replace a
+score in `BrowserModelOptions.Models` if you have your own.
 
 `GetRecommendationAsync` (on `IBrowserModelService`) picks the best model this device can run. It starts from the score and
 adjusts it for the hardware: +10 when the runtime uses the GPU (WebGPU), the NPU (WebNN) or Chrome's built-in accelerator;

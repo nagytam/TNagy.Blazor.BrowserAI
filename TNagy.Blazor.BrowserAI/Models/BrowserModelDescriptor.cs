@@ -14,13 +14,15 @@ namespace TNagy.Blazor.BrowserAI.Models;
 /// </param>
 /// <param name="Type">What the model is tuned for. See <see cref="BrowserModelType"/>.</param>
 /// <param name="Score">
-/// The model's AI score, 0 to 100, on a relative scale across the catalog. It is a declared estimate, not a measured benchmark.
-/// Null when the model is not scored; the selector then ranks it as 0.
+/// The model's score, 0 to 100. When <see cref="ScoreIsBenchmarked"/> is true it is a published benchmark result for the model;
+/// otherwise it is an estimate fitted to the same scale. Null when the model is not scored; the selector then ranks it as 0.
 /// </param>
 /// <param name="Benchmarks">
 /// The public benchmark results the model's publisher reports, with their source. Null when none are published for this
 /// model. They are information for the visitor and do not change the score or the ranking.
 /// </param>
+/// <param name="ScoreIsBenchmarked">True when <see cref="Score"/> is a published benchmark result (benchmarked); false when it is an estimate.</param>
+/// <param name="ScoreSource">Where a benchmarked score comes from. Null for an estimate.</param>
 public sealed record BrowserModelDescriptor(
     string Id,
     string Name,
@@ -33,8 +35,10 @@ public sealed record BrowserModelDescriptor(
     string NativeToolSupport,
     double? MemoryMb = null,
     BrowserModelType Type = BrowserModelType.Instruct,
-    int? Score = null,
-    ModelBenchmarks? Benchmarks = null);
+    double? Score = null,
+    ModelBenchmarks? Benchmarks = null,
+    bool ScoreIsBenchmarked = false,
+    string? ScoreSource = null);
 
 /// <summary>The published benchmark results of one model, and where they were published.</summary>
 /// <param name="Source">The page the results come from, such as the model card.</param>

@@ -23,7 +23,7 @@
         <div class="bm-recommended">
             <div>
                 <strong>Recommended for this device: @recommendation.Listing.Model.Name</strong>
-                <span class="bm-muted"> · @TypeText(recommendation.Listing.Model.Type)@ScoreText(recommendation.Listing.Model.Score)</span>
+                <span class="bm-muted"> · @TypeText(recommendation.Listing.Model.Type)@ScoreText(recommendation.Listing.Model)</span>
             </div>
             <p class="bm-muted">@recommendation.Reason</p>
             <button type="button" class="bm-button bm-primary"
@@ -65,7 +65,7 @@
                                 {
                                     <span class="bm-muted"> · @size B parameters</span>
                                 }
-                                <span class="bm-muted"> · @TypeText(listing.Model.Type)@ScoreText(listing.Model.Score)</span>
+                                <span class="bm-muted"> · @TypeText(listing.Model.Type)@ScoreText(listing.Model)</span>
                             </div>
                             <div class="bm-muted">@string.Join(", ", listing.Model.Languages)</div>
                             <div class="bm-muted">@(listing.IsRunnable ? listing.Fit?.Reason : listing.Reason)</div>
@@ -226,7 +226,8 @@
         _ => "instruct",
     };
 
-    private static string ScoreText(int? score) => score is int value ? $" · score {value}" : " · not scored";
+    private static string ScoreText(BrowserModelDescriptor model) =>
+        model.Score is double value ? $" · score {value:0.##} ({(model.ScoreIsBenchmarked ? "benchmarked" : "estimated")})" : " · not scored";
 
     private static string StateText(BrowserRuntimeState state) => state switch
     {
