@@ -16,7 +16,12 @@ public sealed class BrowserChatSession(IBrowserModelInstance model, IReadOnlyLis
     private readonly object _lock = new();
     private readonly SemaphoreSlim _sendGate = new(1, 1);
     private readonly List<ChatMessage> _messages = [];
-    private readonly Dictionary<string, IBrowserTool> _toolsByName = BuildToolIndex(tools);
+    // A copy of the caller's list: the index and the instructions must describe the same tools, even if the caller's list changes later.
+    private readonly IReadOnlyList<IBrowserTool> _tools = ValidateTools(tools).ToList();
+    private readonly Dictionary<string, IBrowserTool> _toolsByName = BuildToolIndex(ValidateTools(tools));
+    private readonly int _maxToolSteps = maxToolSteps >= 0
+        ? maxToolSteps
+        : throw new ArgumentOutOfRangeException(nameof(maxToolSteps), maxToolSteps, "The number of tool rounds cannot be negative.");
 
     public IBrowserModelInstance Model => model;
 
@@ -58,11 +63,11 @@ public sealed class BrowserChatSession(IBrowserModelInstance model, IReadOnlyLis
                 return Add(new ChatMessage(ChatRole.Assistant, parsed.Text));
             }
 
-            if (round >= maxToolSteps)
+            if (round >= _maxToolSteps)
             {
                 return Add(new ChatMessage(
                     ChatRole.Assistant,
-                    $"The model still asked for tools after {maxToolSteps} rounds, so the conversation stopped here.",
+                    $"The model still asked for tools after {_maxToolSteps} rounds, so the conversation stopped here.",
                     IsError: true));
             }
 
@@ -106,6 +111,9 @@ public sealed class BrowserChatSession(IBrowserModelInstance model, IReadOnlyLis
         }
     }
 
+    private static IReadOnlyList<IBrowserTool> ValidateTools(IReadOnlyList<IBrowserTool> tools) =>
+        tools ?? throw new ArgumentNullException(nameof(tools));
+
     private static Dictionary<string, IBrowserTool> BuildToolIndex(IReadOnlyList<IBrowserTool> tools)
     {
         var index = new Dictionary<string, IBrowserTool>(StringComparer.Ordinal);
@@ -126,7 +134,7 @@ public sealed class BrowserChatSession(IBrowserModelInstance model, IReadOnlyLis
         var prompt = new List<PromptMessage>();
         var system = string.Join(
             "\n\n",
-            new[] { systemPrompt, tools.Count > 0 ? ToolCallProtocol.Instructions(tools) : null }
+            new[] { systemPrompt, _tools.Count > 0 ? ToolCallProtocol.Instructions(_tools) : null }
                 .Where(part => !string.IsNullOrWhiteSpace(part)));
         if (system.Length > 0)
         {

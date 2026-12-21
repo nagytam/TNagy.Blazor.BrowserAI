@@ -6,6 +6,10 @@ namespace TNagy.Blazor.BrowserAI.Tests;
 /// <summary>Builds the descriptors the tests check against.</summary>
 internal static class TestModels
 {
+    /// <summary>A WebLLM model with the given memory need, for the memory and load tests.</summary>
+    public static BrowserModelDescriptor WebLlm(string id, double memoryMb) =>
+        new(id, "Model " + id, BrowserRuntimes.WebLlm, 1.0, ["English"], false, false, null, "Not documented", memoryMb);
+
     public static BrowserModelDescriptor WithMemory(double? memoryMb, bool vision = false, int? contextWindow = null) =>
         new(
             Id: "test-model",

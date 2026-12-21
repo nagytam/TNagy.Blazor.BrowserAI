@@ -3,6 +3,27 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [semantic versioning](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+
+- A model the browser fails to unload stays tracked by `BrowserModelService`, so its memory is not forgotten. Before, it was
+  dropped from the list while the browser still held it, and could not be retried.
+- A model whose load fails releases the slot the failed load used. Before, only a cancelled load did.
+- `CurrentChanged` is raised when a load or `UnloadAsync()` releases the current model and then fails. Before, the current
+  model was cleared without telling subscribers. A failed unload leaves the current model in place.
+- `OpenAiEndpointRegistry.RefreshAsync` raises `Changed`, so the pickers show the refreshed model lists.
+- An endpoint address with a user name or password is refused, so the password is not kept in the endpoint list.
+- The tool name in a `<tool_result>` attribute is escaped. A name from the model could otherwise break the block.
+- `BrowserChatSession` copies its tool list, so a later change to the caller's list cannot make the tool index and the
+  instructions disagree. A negative `maxToolSteps` is refused.
+
+### Changed
+
+- Shared test fakes (`Fakes.cs`) replace the per-file fakes. The suite grows from 76 to 113 tests, covering the chat loop,
+  the service's load and unload failures, and the endpoint registry.
+- `OpenAiModelInstance` moved to its own file.
+
 ## [0.0.0.N]  (N = CI build number)
 
 ### Added

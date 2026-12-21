@@ -156,7 +156,7 @@ public sealed class BrowserModelService(
         try
         {
             RequireRunnable(listing);
-            await UnloadAllCoreAsync();
+            await UnloadAllAndNotifyAsync();
             var instance = await LoadListingCoreAsync(listing, progress, ct);
             SetCurrent(instance);
             CurrentChanged?.Invoke(this, EventArgs.Empty);
@@ -190,10 +190,7 @@ public sealed class BrowserModelService(
         await _gate.WaitAsync(ct);
         try
         {
-            if (await UnloadAllCoreAsync())
-            {
-                CurrentChanged?.Invoke(this, EventArgs.Empty);
-            }
+            await UnloadAllAndNotifyAsync();
         }
         finally
         {
@@ -207,17 +204,19 @@ public sealed class BrowserModelService(
         await _gate.WaitAsync(ct);
         try
         {
-            var entry = TakeLoaded(instance);
+            var entry = FindLoaded(instance);
             if (entry is null)
             {
                 return;
             }
 
+            // The model stays tracked until the browser has released it, so a failed unload can be retried.
             if (entry.Slot is not null)
             {
                 await runtime.UnloadAsync(entry.Slot);
             }
 
+            RemoveLoaded(entry);
             if (ClearCurrentIf(instance))
             {
                 CurrentChanged?.Invoke(this, EventArgs.Empty);
@@ -288,9 +287,10 @@ public sealed class BrowserModelService(
         {
             facts = await runtime.BootAsync(model.Runtime, model.Id, slot, progress, ct);
         }
-        catch (OperationCanceledException)
+        catch (Exception)
         {
-            // The browser keeps loading after the wait is cancelled. Unloading the slot makes the browser drop that load.
+            // A failed boot may have left a partial load in the slot, and a cancelled one keeps loading in the browser.
+            // Unloading the slot removes either; unloading an empty slot does nothing.
             await TryUnloadSlotAsync(slot);
             throw;
         }
@@ -342,19 +342,19 @@ public sealed class BrowserModelService(
         }
     }
 
-    private LoadedModel? TakeLoaded(IBrowserModelInstance instance)
+    private LoadedModel? FindLoaded(IBrowserModelInstance instance)
     {
         lock (_stateLock)
         {
-            var index = _loaded.FindIndex(entry => ReferenceEquals(entry.Instance, instance));
-            if (index < 0)
-            {
-                return null;
-            }
+            return _loaded.FirstOrDefault(entry => ReferenceEquals(entry.Instance, instance));
+        }
+    }
 
-            var entry = _loaded[index];
-            _loaded.RemoveAt(index);
-            return entry;
+    private void RemoveLoaded(LoadedModel entry)
+    {
+        lock (_stateLock)
+        {
+            _loaded.Remove(entry);
         }
     }
 
@@ -378,18 +378,6 @@ public sealed class BrowserModelService(
 
             _current = null;
             return true;
-        }
-    }
-
-    private (bool WasCurrent, List<LoadedModel> Entries) TakeAll()
-    {
-        lock (_stateLock)
-        {
-            var wasCurrent = _current is not null;
-            var entries = _loaded.ToList();
-            _loaded.Clear();
-            _current = null;
-            return (wasCurrent, entries);
         }
     }
 
@@ -505,13 +493,32 @@ public sealed class BrowserModelService(
     }
 
     /// <summary>
-    /// Unloads every loaded model. Returns true when the current model was among them. Every slot is attempted, even when one
-    /// fails, so a failure does not leave the other models holding memory; the first failure is then rethrown.
+    /// Unloads every loaded model, then raises <see cref="CurrentChanged"/> when the current model was among them. A model
+    /// the browser fails to unload stays tracked, so it is not forgotten while still holding memory; the first failure is
+    /// then rethrown. Must be called with <see cref="_gate"/> held.
     /// </summary>
-    private async Task<bool> UnloadAllCoreAsync()
+    private async Task UnloadAllAndNotifyAsync()
     {
-        var (wasCurrent, entries) = TakeAll();
+        var (wasCurrent, failure) = await UnloadAllCoreAsync();
+        if (wasCurrent)
+        {
+            CurrentChanged?.Invoke(this, EventArgs.Empty);
+        }
 
+        if (failure is not null)
+        {
+            throw failure;
+        }
+    }
+
+    /// <summary>
+    /// Releases every slot and drops the models that were released. Every slot is attempted, even when one fails, so a
+    /// failure does not leave the other models holding memory. Endpoint models hold no slot and are dropped as they are.
+    /// </summary>
+    private async Task<(bool WasCurrent, BrowserModelException? Failure)> UnloadAllCoreAsync()
+    {
+        var entries = LoadedSnapshot();
+        var kept = new List<LoadedModel>();
         BrowserModelException? first = null;
         foreach (var entry in entries)
         {
@@ -526,11 +533,23 @@ public sealed class BrowserModelService(
             }
             catch (BrowserModelException exception)
             {
+                kept.Add(entry);
                 first ??= exception;
             }
         }
 
-        return first is not null ? throw first : wasCurrent;
+        lock (_stateLock)
+        {
+            _loaded.Clear();
+            _loaded.AddRange(kept);
+            var currentReleased = _current is not null && !kept.Any(entry => ReferenceEquals(entry.Instance, _current));
+            if (currentReleased)
+            {
+                _current = null;
+            }
+
+            return (currentReleased, first);
+        }
     }
 
     private static BrowserRuntimeStatus MissingRuntime(string runtimeId) =>

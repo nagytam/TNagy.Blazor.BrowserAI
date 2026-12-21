@@ -1,3 +1,4 @@
+using System.Security;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -35,8 +36,9 @@ public static partial class ToolCallProtocol
     public static string FormatCall(string name, string argumentsJson) =>
         "<tool_call>{\"name\":" + JsonSerializer.Serialize(name) + ",\"arguments\":" + argumentsJson + "}</tool_call>";
 
+    // The name is the model's own text when the call named no known tool, so it is escaped before it goes into the attribute.
     public static string FormatResult(ToolInvocation invocation) =>
-        "<tool_result name=\"" + invocation.Name + "\"" + (invocation.IsError ? " error=\"true\"" : string.Empty) + ">\n"
+        "<tool_result name=\"" + SecurityElement.Escape(invocation.Name) + "\"" + (invocation.IsError ? " error=\"true\"" : string.Empty) + ">\n"
         + invocation.Result + "\n</tool_result>";
 
     /// <summary>The system-prompt text that teaches the model the protocol and lists the tools.</summary>
