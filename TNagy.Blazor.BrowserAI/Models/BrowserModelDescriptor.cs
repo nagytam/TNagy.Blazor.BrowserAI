@@ -17,6 +17,10 @@ namespace TNagy.Blazor.BrowserAI.Models;
 /// The model's AI score, 0 to 100, on a relative scale across the catalog. It is a declared estimate, not a measured benchmark.
 /// Null when the model is not scored; the selector then ranks it as 0.
 /// </param>
+/// <param name="Benchmarks">
+/// The public benchmark results the model's publisher reports, with their source. Null when none are published for this
+/// model. They are information for the visitor and do not change the score or the ranking.
+/// </param>
 public sealed record BrowserModelDescriptor(
     string Id,
     string Name,
@@ -29,7 +33,19 @@ public sealed record BrowserModelDescriptor(
     string NativeToolSupport,
     double? MemoryMb = null,
     BrowserModelType Type = BrowserModelType.Instruct,
-    int? Score = null);
+    int? Score = null,
+    ModelBenchmarks? Benchmarks = null);
+
+/// <summary>The published benchmark results of one model, and where they were published.</summary>
+/// <param name="Source">The page the results come from, such as the model card.</param>
+/// <param name="Results">The results, in the order the source lists them.</param>
+public sealed record ModelBenchmarks(string Source, IReadOnlyList<BenchmarkResult> Results);
+
+/// <summary>
+/// One published benchmark result. <see cref="Score"/> is in <see cref="Metric"/>, as the source reports it. <see cref="Setting"/>
+/// is the evaluation setting the source gives (for example the number of shots), or null when it gives none.
+/// </summary>
+public sealed record BenchmarkResult(string Benchmark, double Score, string Metric, string? Setting = null);
 
 /// <summary>
 /// Whether a model fits the memory the browser may use. <see cref="BudgetMb"/> is null when the browser does not report its
