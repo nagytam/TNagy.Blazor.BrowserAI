@@ -71,6 +71,23 @@ public class BrowserModelCatalogTests
     }
 
     [TestMethod]
+    public void Default_BenchmarkedScoresHaveASourceAndEstimatesDoNot()
+    {
+        foreach (var model in BrowserModelCatalog.Default)
+        {
+            if (model.ScoreIsBenchmarked)
+            {
+                Assert.IsNotNull(model.Score, $"{model.Name} is benchmarked but has no score.");
+                Assert.IsFalse(string.IsNullOrWhiteSpace(model.ScoreSource), $"{model.Name} is benchmarked but names no source.");
+            }
+            else
+            {
+                Assert.IsNull(model.ScoreSource, $"{model.Name} is estimated but names a source.");
+            }
+        }
+    }
+
+    [TestMethod]
     public void Default_DeclaresNoVisionOrAudio_BecauseTheChatSendsTextOnly()
     {
         Assert.IsTrue(BrowserModelCatalog.Default.All(model => !model.Vision && !model.Audio));
