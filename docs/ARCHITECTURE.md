@@ -57,5 +57,9 @@ Pack locally:
 dotnet pack TNagy.Blazor.BrowserAI/TNagy.Blazor.BrowserAI.csproj -c Release -p:BuildNumber=1 -o artifacts
 ```
 
-Release: merging to `main` runs the workflow, which pushes `*.nupkg` and `*.snupkg` to NuGet.org using the repository secret
-`NUGET_API_KEY`. Without that secret the push step fails, which is deliberate.
+Release: merging to `main` runs the workflow, which pushes `*.nupkg` and `*.snupkg` to NuGet.org by trusted publishing (OIDC).
+No API key is stored. One-time setup:
+
+1. On nuget.org, add a Trusted Publishing policy for the owner `nagytam`, repository `nagytam/TNagy.Blazor.BrowserAI`, workflow
+   `publish-nuget.yml`.
+2. In the GitHub repo, add the repository variable `NUGET_USER` with your NuGet.org username.

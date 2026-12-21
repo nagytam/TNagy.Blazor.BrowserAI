@@ -9,6 +9,8 @@ on:
 
 permissions:
   contents: read
+  # Lets the job request an OIDC token for NuGet.org trusted publishing. No API key is stored.
+  id-token: write
 
 jobs:
   publish:
@@ -37,11 +39,18 @@ jobs:
           name: nuget-packages
           path: artifacts/
 
+      # Exchanges the job's OIDC token for a short-lived NuGet API key. The policy on nuget.org must name this repository and workflow.
+      - name: NuGet login (trusted publishing)
+        id: login
+        if: github.event_name == 'push' || vars.NUGET_PUBLISH == 'true'
+        uses: NuGet/login@v1
+        with:
+          user: ${{ vars.NUGET_USER }}
+
       - name: Push to NuGet.org
         if: github.event_name == 'push' || vars.NUGET_PUBLISH == 'true'
         env:
-          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
         run: |
-          test -n "$NUGET_API_KEY" || { echo "NUGET_API_KEY secret is not set"; exit 1; }
           dotnet nuget push "artifacts/*.nupkg" --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY" --skip-duplicate
           dotnet nuget push "artifacts/*.snupkg" --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY" --skip-duplicate
