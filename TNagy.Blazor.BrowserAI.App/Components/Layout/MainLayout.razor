@@ -1,0 +1,29 @@
+﻿@inherits LayoutComponentBase
+
+<div class="demo-shell">
+    <nav class="demo-nav" aria-label="Controls">
+        <a class="demo-brand" href="/">TNagy.Blazor.BrowserAI</a>
+        <p class="demo-nav-group">Whole panel</p>
+        <NavLink href="panel" class="demo-link">BrowserAiPanel</NavLink>
+        <p class="demo-nav-group">Controls</p>
+        <NavLink href="best-model" class="demo-link">BrowserBestModel</NavLink>
+        <NavLink href="model-picker" class="demo-link">BrowserModelPicker</NavLink>
+        <NavLink href="device-capabilities" class="demo-link">BrowserDeviceCapabilities</NavLink>
+        <NavLink href="feature-tile" class="demo-link">BrowserFeatureTile</NavLink>
+        <NavLink href="endpoints" class="demo-link">OpenAiEndpoints</NavLink>
+        <NavLink href="capabilities" class="demo-link">BrowserModelCapabilitiesView</NavLink>
+        <NavLink href="chat" class="demo-link">BrowserChat</NavLink>
+        <NavLink href="section" class="demo-link">BrowserAiSection</NavLink>
+    </nav>
+
+    <main class="demo-main">
+        <CurrentModelBanner />
+        @Body
+    </main>
+</div>
+
+<div id="blazor-error-ui" data-nosnippet>
+    An unhandled error has occurred.
+    <a href="." class="reload">Reload</a>
+    <span class="dismiss">🗙</span>
+</div>

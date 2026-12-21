@@ -1,0 +1,15 @@
+@page "/capabilities"
+
+<PageTitle>BrowserModelCapabilitiesView</PageTitle>
+
+<h1>BrowserModelCapabilitiesView</h1>
+<p>
+    Describes the loaded model: where it runs, its context window, its languages, and which capabilities it has (text,
+    vision, audio and tool calls). A capability marked "checked on this device" was verified by the runtime; one marked
+    "from the catalog" is the library's declaration. Load a model first.
+</p>
+
+<BrowserModelPicker />
+
+<h2>Capabilities of the current model</h2>
+<BrowserModelCapabilitiesView />

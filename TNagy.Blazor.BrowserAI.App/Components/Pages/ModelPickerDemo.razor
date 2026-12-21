@@ -1,0 +1,30 @@
+@page "/model-picker"
+
+<PageTitle>BrowserModelPicker</PageTitle>
+
+<h1>BrowserModelPicker</h1>
+<p>
+    Lists every runtime and every model: the browser models from the catalog and the models of each endpoint. Each model shows
+    whether it can run here, and a Load button loads it with a progress bar. The list refreshes on its own when an endpoint changes.
+</p>
+
+<BrowserModelPicker ModelLoaded="OnModelLoaded" />
+
+<h2>ModelLoaded events</h2>
+<ol class="demo-log">
+    @foreach (var line in _log)
+    {
+        <li>@line</li>
+    }
+    @if (_log.Count == 0)
+    {
+        <li class="bm-muted">No model has been loaded from the picker yet.</li>
+    }
+</ol>
+
+@code {
+    private readonly List<string> _log = [];
+
+    private void OnModelLoaded(IBrowserModelInstance instance) =>
+        _log.Add($"Loaded {instance.Model.Name} at {DateTime.Now:HH:mm:ss}");
+}

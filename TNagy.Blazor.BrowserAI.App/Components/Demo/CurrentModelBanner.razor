@@ -1,0 +1,23 @@
+@implements IDisposable
+@inject IBrowserModelService Models
+
+@* Shows the model that is current on every page, so a visitor sees which model the chat and capabilities use. Subscribes to CurrentChanged. *@
+<div class="demo-current" role="status">
+    @if (Models.Current is { } instance)
+    {
+        <span>Current model: <strong>@instance.Model.Name</strong></span>
+        <span class="bm-muted">@Models.Loaded.Count loaded</span>
+    }
+    else
+    {
+        <span class="bm-muted">No model is loaded. Load one from a page that has the model list.</span>
+    }
+</div>
+
+@code {
+    protected override void OnInitialized() => Models.CurrentChanged += OnCurrentChanged;
+
+    public void Dispose() => Models.CurrentChanged -= OnCurrentChanged;
+
+    private void OnCurrentChanged(object? sender, EventArgs e) => InvokeAsync(StateHasChanged);
+}

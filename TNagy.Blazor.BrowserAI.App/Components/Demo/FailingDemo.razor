@@ -1,0 +1,9 @@
+<p class="demo-note">
+    This child throws when its button is pressed. <code>BrowserAiSection</code> catches the error and shows its own message,
+    while the rest of the page keeps working.
+</p>
+<button type="button" class="bm-button" @onclick="Fail">Throw an error</button>
+
+@code {
+    private void Fail() => throw new InvalidOperationException("The demo section failed on purpose.");
+}
