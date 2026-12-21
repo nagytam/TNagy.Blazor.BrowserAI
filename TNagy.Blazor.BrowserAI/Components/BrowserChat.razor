@@ -1,0 +1,178 @@
+@implements IDisposable
+@inject IBrowserModelService Models
+@inject BrowserModelOptions Options
+
+<section class="bm-chat" aria-labelledby="bm-chat-title">
+    <div class="bm-header">
+        <h3 id="bm-chat-title">Chat</h3>
+        <button type="button" class="bm-button" @onclick="Clear" disabled="@(_session is null || _busy)">Clear</button>
+    </div>
+
+    @if (_session is null)
+    {
+        <p class="bm-muted">Load a model to start chatting. Changing the model starts a new conversation.</p>
+    }
+    else
+    {
+        <ol class="bm-log" aria-live="polite">
+            @foreach (var message in _session.Messages)
+            {
+                <li class="@MessageClass(message)">
+                    <span class="bm-role">@RoleName(message)</span>
+                    @if (!string.IsNullOrEmpty(message.Text))
+                    {
+                        <p class="bm-text">@message.Text</p>
+                    }
+                    @if (message.ToolCalls is { Count: > 0 } calls)
+                    {
+                        @foreach (var call in calls)
+                        {
+                            <details class="@ToolClass(call)">
+                                <summary>Tool: @call.Name</summary>
+                                <pre>@call.ArgumentsJson</pre>
+                                <pre>@call.Result</pre>
+                            </details>
+                        }
+                    }
+                </li>
+            }
+        </ol>
+
+        @if (_busy)
+        {
+            <p class="bm-muted">@_instance?.Model.Name is answering…</p>
+        }
+
+        @if (_error is not null)
+        {
+            <p class="bm-error" role="alert">@_error</p>
+        }
+
+        <form class="bm-form" @onsubmit="SendAsync" @onsubmit:preventDefault>
+            <textarea class="bm-input" rows="2" @bind="_draft" @bind:event="oninput"
+                      placeholder="Ask the model something" aria-label="Message" disabled="@_busy"></textarea>
+            @if (_busy)
+            {
+                <button type="button" class="bm-button" @onclick="Stop">Stop</button>
+            }
+            else
+            {
+                <button type="submit" class="bm-button bm-primary" disabled="@string.IsNullOrWhiteSpace(_draft)">Send</button>
+            }
+        </form>
+    }
+</section>
+
+@code {
+    /// <summary>The system prompt sent before every conversation. Tool instructions are added after it.</summary>
+    [Parameter] public string? SystemPrompt { get; set; }
+
+    /// <summary>The tools to offer. Null uses <see cref="BrowserModelOptions.Tools"/>.</summary>
+    [Parameter] public IReadOnlyList<IBrowserTool>? Tools { get; set; }
+
+    private IBrowserModelInstance? _instance;
+    private BrowserChatSession? _session;
+    private CancellationTokenSource? _cancel;
+    private string _draft = string.Empty;
+    private string? _error;
+    private bool _busy;
+
+    protected override void OnInitialized()
+    {
+        Models.CurrentChanged += OnCurrentChanged;
+        Attach(Models.Current);
+    }
+
+    public void Dispose()
+    {
+        Models.CurrentChanged -= OnCurrentChanged;
+        _cancel?.Cancel();
+    }
+
+    private void OnCurrentChanged(object? sender, EventArgs e) => InvokeAsync(() =>
+    {
+        Attach(Models.Current);
+        StateHasChanged();
+    });
+
+    private void Attach(IBrowserModelInstance? instance)
+    {
+        if (ReferenceEquals(instance, _instance))
+        {
+            return;
+        }
+
+        if (_session is not null)
+        {
+            _session.Changed -= OnSessionChanged;
+        }
+
+        _instance = instance;
+        _session = instance is null
+            ? null
+            : new BrowserChatSession(instance, Tools ?? Options.Tools, SystemPrompt);
+        if (_session is not null)
+        {
+            _session.Changed += OnSessionChanged;
+        }
+
+        _error = null;
+    }
+
+    private void OnSessionChanged(object? sender, EventArgs e) => StateHasChanged();
+
+    private async Task SendAsync()
+    {
+        if (_session is null || _busy || string.IsNullOrWhiteSpace(_draft))
+        {
+            return;
+        }
+
+        var text = _draft;
+        _draft = string.Empty;
+        _error = null;
+        _busy = true;
+        _cancel = new CancellationTokenSource();
+        try
+        {
+            await _session.SendAsync(text, _cancel.Token);
+        }
+        // Only the visitor's Stop is a cancellation. A timeout is a TaskCanceledException too, so it is not read as a stop.
+        catch (OperationCanceledException) when (_cancel?.IsCancellationRequested == true)
+        {
+            _error = "Stopped before the model finished.";
+        }
+        catch (BrowserModelException exception)
+        {
+            _error = exception.Message;
+        }
+        catch (Exception exception)
+        {
+            // An unexpected failure is shown rather than thrown, so the page and its circuit keep working.
+            _error = "Something went wrong while the model answered: " + exception.Message;
+        }
+        finally
+        {
+            _busy = false;
+            _cancel.Dispose();
+            _cancel = null;
+        }
+    }
+
+    private void Stop() => _cancel?.Cancel();
+
+    private string RoleName(ChatMessage message) =>
+        message.Role == ChatRole.User ? "You" : _instance?.Model.Name ?? "Model";
+
+    private static string MessageClass(ChatMessage message) =>
+        "bm-message " + (message.Role == ChatRole.User ? "bm-user" : "bm-assistant") + (message.IsError ? " bm-error" : string.Empty);
+
+    private static string ToolClass(ToolInvocation call) =>
+        "bm-tool" + (call.IsError ? " bm-error" : string.Empty);
+
+    private void Clear()
+    {
+        _session?.Clear();
+        _error = null;
+    }
+}

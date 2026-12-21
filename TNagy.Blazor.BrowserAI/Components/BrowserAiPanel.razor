@@ -1,0 +1,17 @@
+<div class="bm-panel">
+    <BrowserModelPicker ModelLoaded="ModelLoaded" />
+    <OpenAiEndpoints />
+    <BrowserModelCapabilitiesView />
+    <BrowserChat SystemPrompt="SystemPrompt" Tools="Tools" />
+</div>
+
+@code {
+    /// <summary>The system prompt for the chat.</summary>
+    [Parameter] public string? SystemPrompt { get; set; }
+
+    /// <summary>The tools for the chat. Null uses the tools in <see cref="BrowserModelOptions"/>.</summary>
+    [Parameter] public IReadOnlyList<IBrowserTool>? Tools { get; set; }
+
+    /// <summary>Raised with the loaded model once the picker loads one.</summary>
+    [Parameter] public EventCallback<IBrowserModelInstance> ModelLoaded { get; set; }
+}

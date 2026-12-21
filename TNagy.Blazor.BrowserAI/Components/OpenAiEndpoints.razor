@@ -1,0 +1,85 @@
+@implements IDisposable
+@inject IBrowserModelService Models
+
+<section class="bm-endpoints" aria-labelledby="bm-endpoints-title">
+    <h3 id="bm-endpoints-title">OpenAI-compatible endpoints</h3>
+    <p class="bm-muted">
+        Add an endpoint that speaks the OpenAI API, such as api.openai.com/v1 or a local server. Its models then appear in the
+        list above. The key stays in this tab's memory and is never saved.
+    </p>
+
+    @if (Models.Endpoints.Endpoints.Count > 0)
+    {
+        <ul class="bm-endpoint-list">
+            @foreach (var state in Models.Endpoints.Endpoints)
+            {
+                <li>
+                    <div>
+                        <strong>@state.Endpoint.Name</strong>
+                        <span class="bm-muted">@state.Endpoint.BaseUrl</span>
+                        @if (state.Error is not null)
+                        {
+                            <span class="bm-error">@state.Error</span>
+                        }
+                        else
+                        {
+                            <span class="bm-muted">@state.ModelIds.Count models</span>
+                        }
+                    </div>
+                    <button type="button" class="bm-button" @onclick="() => Remove(state.Endpoint.Id)">Remove</button>
+                </li>
+            }
+        </ul>
+    }
+
+    <form class="bm-endpoint-form" @onsubmit="AddAsync" @onsubmit:preventDefault>
+        <label>Name <input type="text" @bind="_name" placeholder="OpenAI" /></label>
+        <label>Base URL <input type="url" @bind="_baseUrl" placeholder="https://api.openai.com/v1" required /></label>
+        <label>API key <input type="password" @bind="_apiKey" autocomplete="off" placeholder="Optional for local servers" /></label>
+        <button type="submit" class="bm-button bm-primary" disabled="@_busy">
+            @(_busy ? "Listing models…" : "Add endpoint")
+        </button>
+    </form>
+
+    @if (_error is not null)
+    {
+        <p class="bm-error" role="alert">@_error</p>
+    }
+</section>
+
+@code {
+    private string _name = string.Empty;
+    private string _baseUrl = string.Empty;
+    private string _apiKey = string.Empty;
+    private string? _error;
+    private bool _busy;
+
+    protected override void OnInitialized() => Models.Endpoints.Changed += OnChanged;
+
+    public void Dispose() => Models.Endpoints.Changed -= OnChanged;
+
+    private void OnChanged(object? sender, EventArgs e) => InvokeAsync(StateHasChanged);
+
+    private async Task AddAsync()
+    {
+        _busy = true;
+        _error = null;
+        try
+        {
+            await Models.Endpoints.AddAsync(_name, _baseUrl, _apiKey);
+            _name = string.Empty;
+            _baseUrl = string.Empty;
+            _apiKey = string.Empty;
+        }
+        catch (ArgumentException exception)
+        {
+            _error = exception.Message;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private void Remove(string endpointId) => Models.Endpoints.Remove(endpointId);
+}

@@ -1,0 +1,59 @@
+@implements IDisposable
+@inject IBrowserModelService Models
+
+<section class="bm-capabilities" aria-labelledby="bm-caps-title">
+    <h3 id="bm-caps-title">Capabilities</h3>
+
+    @if (Models.Current is { } instance)
+    {
+        var caps = instance.Capabilities;
+        <dl class="bm-facts">
+            <dt>Model</dt>
+            <dd>@instance.Model.Name</dd>
+            <dt>Device</dt>
+            <dd>@caps.Device</dd>
+            <dt>Context window</dt>
+            <dd>@(caps.ContextWindowTokens is int tokens ? $"{tokens:N0} tokens" : "not reported")</dd>
+            <dt>Languages</dt>
+            <dd>@string.Join(", ", caps.Languages)</dd>
+        </dl>
+
+        <ul class="bm-caps-list">
+            @foreach (var row in Rows(instance))
+            {
+                <li class="@(row.Enabled ? "bm-on" : "bm-off")">
+                    <span aria-hidden="true">@(row.Enabled ? "✓" : "✗")</span>
+                    @row.Name
+                    <span class="bm-muted">(@row.Source)</span>
+                </li>
+            }
+        </ul>
+        <p class="bm-muted">Native tool API: @caps.NativeToolSupport</p>
+    }
+    else
+    {
+        <p class="bm-muted">No model is loaded.</p>
+    }
+</section>
+
+@code {
+    private sealed record Row(string Name, bool Enabled, string Source);
+
+    protected override void OnInitialized() => Models.CurrentChanged += OnCurrentChanged;
+
+    public void Dispose() => Models.CurrentChanged -= OnCurrentChanged;
+
+    private void OnCurrentChanged(object? sender, EventArgs e) => InvokeAsync(StateHasChanged);
+
+    private static IEnumerable<Row> Rows(IBrowserModelInstance instance)
+    {
+        var caps = instance.Capabilities;
+        yield return new Row("Text generation", caps.TextGeneration, "always");
+        yield return new Row("Vision", caps.Vision, SourceOf(caps, "vision"));
+        yield return new Row("Audio", caps.Audio, SourceOf(caps, "audio"));
+        yield return new Row("Tool calls", caps.ToolCalling, "through the text protocol");
+    }
+
+    private static string SourceOf(BrowserModelCapabilities caps, string name) =>
+        caps.VerifiedAtRuntime.Contains(name) ? "checked on this device" : "from the catalog";
+}

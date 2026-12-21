@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="TNagy.Blazor.BrowserAI.Tests/TNagy.Blazor.BrowserAI.Tests.csproj" />
+  <Project Path="TNagy.Blazor.BrowserAI/TNagy.Blazor.BrowserAI.csproj" />
+</Solution>

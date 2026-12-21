@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <PropertyGroup>
+    <!-- The package id is the assembly name and the RCL static-asset folder (_content/TNagy.Blazor.BrowserAI), so keep them equal. -->
+    <PackageId>TNagy.Blazor.BrowserAI</PackageId>
+    <RootNamespace>TNagy.Blazor.BrowserAI</RootNamespace>
+    <AssemblyName>TNagy.Blazor.BrowserAI</AssemblyName>
+    <Description>Razor components and services that list, load and chat with small language models running in the browser: Chrome's built-in model (Prompt API), WebLLM (WebGPU), Transformers.js, LiteRT-LM, wllama and WebNN, plus OpenAI-compatible endpoints.</Description>
+    <PackageTags>blazor;razor;webassembly;blazor-server;ai;llm;browser-ai;webgpu;webllm;transformers-js;prompt-api;wllama;openai</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageProjectUrl>https://github.com/nagytam/TNagy.Blazor.BrowserAI</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/nagytam/TNagy.Blazor.BrowserAI</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <IsPackable>true</IsPackable>
+    <!-- Symbols go in a .snupkg next to the .nupkg, so debuggers can step into the package. -->
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <DebugType>portable</DebugType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+</Project>

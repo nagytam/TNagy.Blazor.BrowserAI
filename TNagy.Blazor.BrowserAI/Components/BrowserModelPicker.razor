@@ -1,0 +1,188 @@
+@implements IDisposable
+@inject IBrowserModelService Models
+
+<section class="bm-picker" aria-labelledby="bm-picker-title">
+    <div class="bm-header">
+        <h3 id="bm-picker-title">Browser models</h3>
+        <button type="button" class="bm-button" @onclick="RefreshAsync" disabled="@_busy">Refresh</button>
+    </div>
+
+    @if (_environment is not null)
+    {
+        <p class="bm-muted">@BrowserLine(_environment)</p>
+    }
+
+    @if (_listings is null)
+    {
+        <p class="bm-muted">Checking the runtimes on this device…</p>
+    }
+    else
+    {
+        @foreach (var group in _listings.GroupBy(listing => listing.Runtime.RuntimeId))
+        {
+            var runtime = group.First().Runtime;
+            <div class="bm-group">
+                <h4>
+                    @runtime.Name
+                    <span class="bm-state bm-@StateClass(runtime.State)">@StateText(runtime.State)</span>
+                </h4>
+                <p class="bm-muted">@runtime.Reason</p>
+                <ul class="bm-models">
+                    @foreach (var listing in group)
+                    {
+                        var loaded = Models.Current?.Model.Id == listing.Model.Id;
+                        <li class="bm-model">
+                            <div>
+                                <strong>@listing.Model.Name</strong>
+                                @if (listing.Model.ParametersBillions is double size)
+                                {
+                                    <span class="bm-muted"> · @size B parameters</span>
+                                }
+                            </div>
+                            <div class="bm-muted">@string.Join(", ", listing.Model.Languages)</div>
+                            <div class="bm-muted">@(listing.IsRunnable ? listing.Fit?.Reason : listing.Reason)</div>
+                            <button type="button" class="bm-button"
+                                    disabled="@(!listing.IsRunnable || _busy || loaded)"
+                                    @onclick="() => LoadAsync(listing.Model.Id)">
+                                @(loaded ? "Loaded" : "Load")
+                            </button>
+                        </li>
+                    }
+                </ul>
+            </div>
+        }
+    }
+
+    @if (_busy && _progress is not null)
+    {
+        <progress value="@_progress.Fraction" max="1"></progress>
+        <p class="bm-muted">@_progress.Message</p>
+    }
+
+    @if (_error is not null)
+    {
+        <p class="bm-error" role="alert">@_error</p>
+    }
+</section>
+
+@code {
+    /// <summary>Raised with the loaded model once a load succeeds.</summary>
+    [Parameter] public EventCallback<IBrowserModelInstance> ModelLoaded { get; set; }
+
+    private IReadOnlyList<BrowserModelListing>? _listings;
+    private BrowserEnvironment? _environment;
+    private BrowserModelLoadProgress? _progress;
+    private string? _error;
+    private bool _busy;
+
+    protected override void OnInitialized()
+    {
+        Models.CurrentChanged += OnCurrentChanged;
+        Models.Endpoints.Changed += OnEndpointsChanged;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // Runs after the first render only, so a prerendered page does not call the browser before it exists.
+        if (firstRender)
+        {
+            await RefreshAsync();
+        }
+    }
+
+    public void Dispose()
+    {
+        Models.CurrentChanged -= OnCurrentChanged;
+        Models.Endpoints.Changed -= OnEndpointsChanged;
+    }
+
+    private void OnCurrentChanged(object? sender, EventArgs e) => InvokeAsync(StateHasChanged);
+
+    private void OnEndpointsChanged(object? sender, EventArgs e) => InvokeAsync(async () =>
+    {
+        try
+        {
+            _listings = await Models.GetModelsAsync();
+        }
+        catch (BrowserModelException exception)
+        {
+            _error = exception.Message;
+        }
+
+        StateHasChanged();
+    });
+
+    private async Task RefreshAsync()
+    {
+        _error = null;
+        try
+        {
+            await Models.Endpoints.RefreshAsync();
+            _listings = await Models.GetModelsAsync();
+            _environment = await Models.GetEnvironmentAsync();
+        }
+        catch (BrowserModelException exception)
+        {
+            _error = exception.Message;
+            _listings = Array.Empty<BrowserModelListing>();
+        }
+
+        StateHasChanged();
+    }
+
+    private async Task LoadAsync(string modelId)
+    {
+        _busy = true;
+        _error = null;
+        _progress = null;
+        var progress = new Progress<BrowserModelLoadProgress>(value =>
+        {
+            _progress = value;
+            StateHasChanged();
+        });
+
+        try
+        {
+            var instance = await Models.LoadAsync(modelId, progress);
+            await ModelLoaded.InvokeAsync(instance);
+        }
+        catch (Exception exception) when (exception is BrowserModelException or ArgumentException)
+        {
+            _error = exception.Message;
+        }
+        finally
+        {
+            _busy = false;
+            _progress = null;
+        }
+    }
+
+    // One line about the browser and the memory models may use, so a visitor can see why a model is blocked.
+    private static string BrowserLine(BrowserEnvironment environment)
+    {
+        var browser = environment.Browser is { Name: not "Unknown" } identity
+            ? $"{identity.Name} {identity.Version} on {identity.Platform}"
+            : "An unidentified browser";
+        var memory = environment.Memory?.DeviceMemoryGb is double gb
+            ? $"{gb:0.##} GB of device memory"
+            : "device memory not reported";
+        var budget = environment.MemoryBudgetMb is double mb
+            ? $"{mb:N0} MB may be used by one model"
+            : "no memory budget, so models are tried without a memory check";
+        return $"{browser}: {memory}; {budget}.";
+    }
+
+    private static string StateText(BrowserRuntimeState state) => state switch
+    {
+        BrowserRuntimeState.Available => "ready",
+        BrowserRuntimeState.Downloadable => "download needed",
+        _ => "unavailable",
+    };
+
+    private static string StateClass(BrowserRuntimeState state) => state switch
+    {
+        BrowserRuntimeState.Available => "ready",
+        BrowserRuntimeState.Downloadable => "download",
+        _ => "unavailable",
+    };
+}

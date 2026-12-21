@@ -1,0 +1,68 @@
+namespace TNagy.Blazor.BrowserAI.Models;
+
+/// <summary>
+/// A model the library can load. The fields are what the catalog declares; loading the model can replace some of them with
+/// what the runtime reports (see <see cref="BrowserModelCapabilities"/>).
+/// </summary>
+/// <param name="Id">The model's id in its runtime: a Gemini Nano id, a WebLLM model id or a Hugging Face model id.</param>
+/// <param name="Name">The name shown to the visitor.</param>
+/// <param name="Runtime">The id of the runtime that runs the model, such as <c>webllm</c>.</param>
+/// <param name="NativeToolSupport">What the model's runtime documents about its own tool API. The chat does not depend on it.</param>
+/// <param name="MemoryMb">
+/// The memory the loaded model needs, in MB: an estimate from the model's size, to be checked against the browser's budget.
+/// Null when the runtime manages the memory itself (Gemini Nano, which Chrome checks before it offers the model).
+/// </param>
+public sealed record BrowserModelDescriptor(
+    string Id,
+    string Name,
+    string Runtime,
+    double? ParametersBillions,
+    IReadOnlyList<string> Languages,
+    bool Vision,
+    bool Audio,
+    int? ContextWindowTokens,
+    string NativeToolSupport,
+    double? MemoryMb = null);
+
+/// <summary>
+/// Whether a model fits the memory the browser may use. <see cref="BudgetMb"/> is null when the browser does not report its
+/// memory, in which case <see cref="Fits"/> is true and the model is tried without a check. <see cref="NeedMb"/> and
+/// <see cref="BudgetMb"/> are both null when the runtime manages the memory.
+/// </summary>
+public sealed record MemoryFit(bool Fits, double? NeedMb, double? BudgetMb, string Reason);
+
+/// <summary>Whether a runtime can run on this device right now.</summary>
+public enum BrowserRuntimeState
+{
+    /// <summary>The runtime runs here and its models can be loaded now.</summary>
+    Available,
+
+    /// <summary>The runtime runs here, but the model must be downloaded first. The download starts from a user gesture.</summary>
+    Downloadable,
+
+    /// <summary>The runtime cannot run here.</summary>
+    Unavailable,
+}
+
+/// <summary>The status of one runtime on this device, with the reason in words.</summary>
+public sealed record BrowserRuntimeStatus(string RuntimeId, string Name, BrowserRuntimeState State, string Reason)
+{
+    /// <summary>True when the runtime's models can be loaded, possibly after a download.</summary>
+    public bool IsRunnable => State != BrowserRuntimeState.Unavailable;
+}
+
+/// <summary>
+/// One entry of the combined model list: a model, the status of the runtime that runs it, and whether the model fits the
+/// browser's memory. <see cref="Fit"/> is null for endpoint models, which run on a remote server.
+/// </summary>
+public sealed record BrowserModelListing(BrowserModelDescriptor Model, BrowserRuntimeStatus Runtime, MemoryFit? Fit = null)
+{
+    /// <summary>True when the model can be loaded on this device: its runtime runs here and the model fits the memory.</summary>
+    public bool IsRunnable => Runtime.IsRunnable && (Fit?.Fits ?? true);
+
+    /// <summary>
+    /// Why the model cannot load. An unavailable runtime is the first reason, because it applies whatever the memory is.
+    /// A runnable runtime with a model that does not fit gives the memory reason.
+    /// </summary>
+    public string Reason => Runtime.IsRunnable && Fit is { Fits: false } blocked ? blocked.Reason : Runtime.Reason;
+}

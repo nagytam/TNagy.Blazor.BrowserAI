@@ -1,0 +1,129 @@
+/* Styles for TNagy.Blazor.BrowserAI. Link it from the host page:
+   <link rel="stylesheet" href="_content/TNagy.Blazor.BrowserAI/browser-model.css" /> */
+.bm-panel {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: minmax(16rem, 24rem) minmax(0, 1fr);
+    align-items: start;
+}
+
+.bm-picker, .bm-capabilities, .bm-chat {
+    border: 1px solid #d0d7de;
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    background: #fff;
+}
+
+.bm-chat { grid-column: 1 / -1; }
+
+.bm-endpoints {
+    border: 1px solid #d0d7de;
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    background: #fff;
+}
+.bm-endpoints h3 { margin: 0.25rem 0; }
+.bm-endpoint-list { list-style: none; padding: 0; margin: 0.5rem 0; }
+.bm-endpoint-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 0.4rem 0;
+    border-top: 1px solid #eaeef2;
+}
+.bm-endpoint-form { display: grid; gap: 0.5rem; }
+.bm-endpoint-form label { display: grid; gap: 0.2rem; font-size: 0.9rem; }
+.bm-endpoint-form input { font: inherit; padding: 0.35rem; border: 1px solid #d0d7de; border-radius: 6px; }
+.bm-endpoint-form .bm-button { justify-self: start; }
+
+.bm-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.bm-header h3, .bm-picker h4 { margin: 0.25rem 0; }
+
+.bm-muted { color: #57606a; font-size: 0.9rem; margin: 0.25rem 0; }
+
+.bm-error { color: #cf222e; font-weight: 600; }
+
+.bm-state {
+    font-size: 0.75rem;
+    font-weight: 600;
+    border-radius: 999px;
+    padding: 0.1rem 0.5rem;
+    margin-left: 0.25rem;
+}
+.bm-state.ready { background: #dafbe1; color: #116329; }
+.bm-state.download { background: #fff8c5; color: #7d4e00; }
+.bm-state.unavailable { background: #ffebe9; color: #82071e; }
+
+.bm-models { list-style: none; padding: 0; margin: 0; }
+.bm-model {
+    display: grid;
+    gap: 0.25rem;
+    padding: 0.5rem 0;
+    border-top: 1px solid #eaeef2;
+}
+
+.bm-button {
+    font: inherit;
+    padding: 0.3rem 0.75rem;
+    border: 1px solid #d0d7de;
+    border-radius: 6px;
+    background: #f6f8fa;
+    cursor: pointer;
+    justify-self: start;
+}
+.bm-button:disabled { opacity: 0.5; cursor: default; }
+.bm-button.bm-primary { background: #1f883d; border-color: #1f883d; color: #fff; }
+
+progress { width: 100%; }
+
+.bm-facts {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.25rem 0.75rem;
+    margin: 0.5rem 0;
+}
+.bm-facts dt { color: #57606a; }
+.bm-facts dd { margin: 0; }
+
+.bm-caps-list { list-style: none; padding: 0; margin: 0; }
+.bm-on > span { color: #1a7f37; }
+.bm-off > span { color: #cf222e; }
+
+.bm-log {
+    list-style: none;
+    padding: 0;
+    margin: 0.5rem 0;
+    display: grid;
+    gap: 0.5rem;
+    max-height: 26rem;
+    overflow-y: auto;
+}
+.bm-message { padding: 0.5rem 0.75rem; border-radius: 8px; background: #f6f8fa; }
+.bm-message.bm-user { background: #ddf4ff; }
+.bm-message.bm-error { background: #ffebe9; }
+.bm-role { font-size: 0.75rem; font-weight: 600; color: #57606a; }
+.bm-text { white-space: pre-wrap; margin: 0.25rem 0 0; }
+
+.bm-tool { margin-top: 0.25rem; font-size: 0.85rem; }
+.bm-tool pre {
+    white-space: pre-wrap;
+    background: #fff;
+    border: 1px solid #d0d7de;
+    border-radius: 6px;
+    padding: 0.4rem;
+    margin: 0.25rem 0;
+}
+
+.bm-form { display: flex; gap: 0.5rem; align-items: flex-end; margin-top: 0.5rem; }
+.bm-input { flex: 1; font: inherit; resize: vertical; padding: 0.4rem; border-radius: 6px; border: 1px solid #d0d7de; }
+
+@media (max-width: 800px) {
+    .bm-panel { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,14 @@
+# Build output
+[Bb]in/
+[Oo]bj/
+*.nupkg
+*.snupkg
+TestResults/
+artifacts/
+
+# IDE and tool state
+.vs/
+.idea/
+*.user
+*.suo
+.claude/worktrees/
