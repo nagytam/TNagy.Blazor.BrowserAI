@@ -1,0 +1,24 @@
+@page "/section"
+
+<PageTitle>BrowserAiSection</PageTitle>
+
+<h1>BrowserAiSection</h1>
+<p>
+    A titled section with its own error boundary. <code>Title</code> names the section in its failure message, and the content is
+    <code>ChildContent</code>. Below, the first section fails when its button is pressed; the second keeps working.
+</p>
+
+<div class="demo-section-stack">
+    <BrowserAiSection Title="A section that fails">
+        <FailingDemo />
+    </BrowserAiSection>
+
+    <BrowserAiSection Title="A section that keeps working">
+        <p>This section is independent of the one above. Press its button to see the failure message appear in the other section.</p>
+        <button type="button" class="bm-button" @onclick="() => _count++">Pressed @_count times</button>
+    </BrowserAiSection>
+</div>
+
+@code {
+    private int _count;
+}

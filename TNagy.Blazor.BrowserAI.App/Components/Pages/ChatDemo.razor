@@ -1,0 +1,18 @@
+@page "/chat"
+
+<PageTitle>BrowserChat</PageTitle>
+
+<h1>BrowserChat</h1>
+<p>
+    Chats with the current model. The system prompt is sent before each conversation, and the tools are offered to the model:
+    try asking the time, or "roll a 20-sided die". Tool calls appear under each answer. Changing the model starts a new conversation.
+</p>
+
+<BrowserModelPicker />
+
+<h2>Chat</h2>
+<BrowserChat SystemPrompt="You are a concise assistant. Use the tools when they help." Tools="_tools" />
+
+@code {
+    private readonly List<IBrowserTool> _tools = [new CurrentTimeTool(), new DiceRollTool()];
+}

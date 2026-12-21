@@ -1,0 +1,174 @@
+@page "/headless"
+@implements IDisposable
+@inject IBrowserModelService Models
+
+<PageTitle>Headless use</PageTitle>
+
+<h1>Headless use</h1>
+<p>
+    This page uses no library control. It injects <code>IBrowserModelService</code>, loads the recommended model, and runs a
+    <code>BrowserChatSession</code> itself, with its own markup. Any component or service can do the same.
+</p>
+
+<div class="demo-row">
+    <button type="button" class="bm-button bm-primary" @onclick="LoadRecommendedAsync" disabled="@(_busy || _instance is not null)">
+        @(_instance is null ? "Load the recommended model" : "Loaded")
+    </button>
+</div>
+
+@if (_progress is { } progress)
+{
+    <progress value="@progress.Fraction" max="1" aria-label="Loading progress"></progress>
+    <p class="bm-muted" role="status">@progress.Message</p>
+}
+
+@if (_error is not null)
+{
+    <p class="bm-error" role="alert">@_error</p>
+}
+
+<h2>Ask</h2>
+@if (_session is null)
+{
+    <p class="bm-muted">Load a model first. Chrome's built-in model is downloaded from a button press, so load it from this page.</p>
+}
+else
+{
+    <ol class="demo-log" aria-live="polite">
+        @foreach (var message in _session.Messages)
+        {
+            <li><strong>@(message.Role == ChatRole.User ? "You" : _instance!.Model.Name):</strong> @message.Text</li>
+        }
+    </ol>
+
+    @if (_busy)
+    {
+        <p class="bm-muted">@_instance!.Model.Name is answering…</p>
+    }
+
+    <form class="demo-form" @onsubmit="AskAsync" @onsubmit:preventDefault>
+        <textarea class="bm-input" rows="2" @bind="_prompt" @bind:event="oninput"
+                  placeholder="Ask the model something" aria-label="Question" disabled="@_busy"></textarea>
+        <button type="submit" class="bm-button bm-primary" disabled="@(_busy || string.IsNullOrWhiteSpace(_prompt))">Ask</button>
+    </form>
+}
+
+@code {
+    private IBrowserModelInstance? _instance;
+    private BrowserChatSession? _session;
+    private BrowserModelLoadProgress? _progress;
+    private string _prompt = string.Empty;
+    private string? _error;
+    private bool _busy;
+
+    protected override void OnInitialized()
+    {
+        Models.CurrentChanged += OnCurrentChanged;
+        Attach(Models.Current);
+    }
+
+    public void Dispose()
+    {
+        Models.CurrentChanged -= OnCurrentChanged;
+        if (_session is not null)
+        {
+            _session.Changed -= OnSessionChanged;
+        }
+    }
+
+    // The model can change outside this page, for example from another control on the same circuit.
+    private void OnCurrentChanged(object? sender, EventArgs e) => InvokeAsync(() =>
+    {
+        Attach(Models.Current);
+        StateHasChanged();
+    });
+
+    private void Attach(IBrowserModelInstance? instance)
+    {
+        if (ReferenceEquals(instance, _instance))
+        {
+            return;
+        }
+
+        if (_session is not null)
+        {
+            _session.Changed -= OnSessionChanged;
+        }
+
+        _instance = instance;
+        // No tools and no system prompt: the page sends only what the visitor types.
+        _session = instance is null ? null : new BrowserChatSession(instance, Array.Empty<IBrowserTool>());
+        if (_session is not null)
+        {
+            _session.Changed += OnSessionChanged;
+        }
+    }
+
+    private void OnSessionChanged(object? sender, EventArgs e) => InvokeAsync(StateHasChanged);
+
+    private async Task LoadRecommendedAsync()
+    {
+        _busy = true;
+        _error = null;
+        _progress = null;
+        try
+        {
+            // The selector picks the best model this device can run. LoadAsync unloads any model loaded before.
+            var recommendation = await Models.GetRecommendationAsync();
+            if (recommendation is null)
+            {
+                _error = "No browser model can run on this device.";
+                return;
+            }
+
+            var progress = new Progress<BrowserModelLoadProgress>(value =>
+            {
+                _progress = value;
+                StateHasChanged();
+            });
+            await Models.LoadAsync(recommendation.Listing.Model.Id, progress);
+        }
+        catch (BrowserModelException exception)
+        {
+            _error = exception.Message;
+        }
+        catch (Exception exception)
+        {
+            _error = "Something went wrong while loading the model: " + exception.Message;
+        }
+        finally
+        {
+            _busy = false;
+            _progress = null;
+        }
+    }
+
+    private async Task AskAsync()
+    {
+        if (_session is null || _busy || string.IsNullOrWhiteSpace(_prompt))
+        {
+            return;
+        }
+
+        var text = _prompt;
+        _prompt = string.Empty;
+        _error = null;
+        _busy = true;
+        try
+        {
+            await _session.SendAsync(text);
+        }
+        catch (BrowserModelException exception)
+        {
+            _error = exception.Message;
+        }
+        catch (Exception exception)
+        {
+            _error = "Something went wrong while the model answered: " + exception.Message;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+}

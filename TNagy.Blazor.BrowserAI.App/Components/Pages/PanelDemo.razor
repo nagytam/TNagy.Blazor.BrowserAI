@@ -1,0 +1,32 @@
+@page "/panel"
+
+<PageTitle>BrowserAiPanel</PageTitle>
+
+<h1>BrowserAiPanel</h1>
+<p>
+    The whole library in one component: the best model, the model list, the device capabilities, the endpoints, the capabilities
+    view and the chat. Each section has its own error boundary. The chat uses the system prompt and tools given here.
+</p>
+
+<BrowserAiPanel SystemPrompt="You are a friendly assistant. Keep answers short." Tools="_tools" ModelLoaded="OnModelLoaded" />
+
+<h2>ModelLoaded events</h2>
+<ol class="demo-log">
+    @foreach (var line in _log)
+    {
+        <li>@line</li>
+    }
+    @if (_log.Count == 0)
+    {
+        <li class="bm-muted">No model has been loaded from the panel yet.</li>
+    }
+</ol>
+
+@code {
+    private readonly List<IBrowserTool> _tools = [new CurrentTimeTool(), new DiceRollTool()];
+    private readonly List<string> _log = [];
+
+    // The panel raises ModelLoaded from any of its sections that loads a model.
+    private void OnModelLoaded(IBrowserModelInstance instance) =>
+        _log.Add($"Loaded {instance.Model.Name} at {DateTime.Now:HH:mm:ss}");
+}

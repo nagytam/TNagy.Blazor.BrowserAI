@@ -51,7 +51,20 @@ public static class BrowserModelCatalog
             NativeToolSupport: "Preliminary tools and tool_choice",
             MemoryMb: 1130,
             Type: BrowserModelType.Instruct,
-            Score: 50),
+            Score: 50,
+            Benchmarks: new ModelBenchmarks(
+                "Llama-3.2-1B-Instruct model card, Benchmarks (English text), Llama 3.2 1B bf16 column; the page is gated, and NVIDIA's NIM reference reproduces the same MMLU and IFEval values",
+                [
+                    new BenchmarkResult("MMLU", 49.3, "macro-average accuracy", "5-shot"),
+                    new BenchmarkResult("IFEval", 59.5, "average of prompt and instruction accuracy, loose and strict", "0-shot"),
+                    new BenchmarkResult("GSM8K", 44.4, "exact match, majority vote", "8-shot, CoT"),
+                    new BenchmarkResult("MATH", 30.6, "final exact match", "0-shot, CoT"),
+                    new BenchmarkResult("ARC-Challenge", 59.4, "accuracy", "0-shot"),
+                    new BenchmarkResult("GPQA", 27.2, "accuracy", "0-shot"),
+                    new BenchmarkResult("HellaSwag", 41.2, "accuracy", "0-shot"),
+                    new BenchmarkResult("BFCL V2", 25.7, "accuracy", "0-shot"),
+                    new BenchmarkResult("MGSM", 24.5, "exact match", "0-shot, CoT"),
+                ])),
 
         new(
             Id: "onnx-community/Qwen3-0.6B-ONNX",
@@ -79,7 +92,26 @@ public static class BrowserModelCatalog
             NativeToolSupport: "Not documented by the LiteRT-LM guide",
             MemoryMb: 2600,
             Type: BrowserModelType.Instruct,
-            Score: 75),
+            Score: 75,
+            Benchmarks: new ModelBenchmarks(
+                "google/gemma-4-E2B-it model card, Benchmark Results, Gemma 4 E2B column; the LiteRT-LM build is a conversion of this model",
+                [
+                    new BenchmarkResult("MMLU Pro", 60.0, "accuracy"),
+                    new BenchmarkResult("GPQA Diamond", 43.4, "accuracy"),
+                    new BenchmarkResult("AIME 2026 (no tools)", 37.5, "accuracy"),
+                    new BenchmarkResult("LiveCodeBench v6", 44.0, "pass rate"),
+                    new BenchmarkResult("Codeforces", 633, "ELO"),
+                    new BenchmarkResult("Tau2 (average of 3 runs)", 24.5, "accuracy"),
+                    new BenchmarkResult("BigBench Extra Hard", 21.9, "accuracy"),
+                    new BenchmarkResult("MMMLU", 67.4, "accuracy"),
+                    new BenchmarkResult("MMMU Pro", 44.2, "accuracy"),
+                    new BenchmarkResult("MATH-Vision", 52.4, "accuracy"),
+                    new BenchmarkResult("MedXPertQA MM", 23.5, "accuracy"),
+                    new BenchmarkResult("OmniDocBench 1.5", 0.290, "average edit distance (lower is better)"),
+                    new BenchmarkResult("CoVoST", 33.47, "score"),
+                    new BenchmarkResult("FLEURS", 0.09, "error rate (lower is better)"),
+                    new BenchmarkResult("MRCR v2, 8-needle, 128K", 19.1, "average"),
+                ])),
 
         new(
             Id: "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_k_m.gguf",

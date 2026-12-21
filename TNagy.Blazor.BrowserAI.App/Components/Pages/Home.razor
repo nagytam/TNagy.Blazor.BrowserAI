@@ -1,0 +1,40 @@
+﻿@page "/"
+
+<PageTitle>TNagy.Blazor.BrowserAI examples</PageTitle>
+
+<h1>TNagy.Blazor.BrowserAI examples</h1>
+
+<p>
+    This app shows every control the library provides. Each page uses one control on its own, with the options it accepts.
+    Load a model on any page that has the model list, then the other controls on the page use it.
+</p>
+
+<h2>Controls</h2>
+<table class="demo-table">
+    <thead>
+        <tr><th>Control</th><th>What it shows</th><th>Parameters</th></tr>
+    </thead>
+    <tbody>
+        <tr><td><a href="panel">BrowserAiPanel</a></td><td>All sections together, with the chat</td><td><code>SystemPrompt</code>, <code>Tools</code>, <code>ModelLoaded</code></td></tr>
+        <tr><td><a href="best-model">BrowserBestModel</a></td><td>The recommended model for this device, with a load button</td><td><code>ModelLoaded</code></td></tr>
+        <tr><td><a href="model-picker">BrowserModelPicker</a></td><td>Every runtime and model, with load buttons and progress</td><td><code>ModelLoaded</code></td></tr>
+        <tr><td><a href="device-capabilities">BrowserDeviceCapabilities</a></td><td>Browser, memory, processors, interfaces and runnable models</td><td>none</td></tr>
+        <tr><td><a href="feature-tile">BrowserFeatureTile</a></td><td>One device feature, in each of its states</td><td><code>Feature</code></td></tr>
+        <tr><td><a href="endpoints">OpenAiEndpoints</a></td><td>Adds OpenAI-compatible endpoints and lists their models</td><td>none</td></tr>
+        <tr><td><a href="capabilities">BrowserModelCapabilitiesView</a></td><td>The loaded model's device, context window and capabilities</td><td>none</td></tr>
+        <tr><td><a href="chat">BrowserChat</a></td><td>Chat with the loaded model, with tool calls</td><td><code>SystemPrompt</code>, <code>Tools</code></td></tr>
+        <tr><td><a href="section">BrowserAiSection</a></td><td>A titled section that contains its own failures</td><td><code>Title</code>, <code>ChildContent</code></td></tr>
+    </tbody>
+</table>
+
+<h2>Without controls</h2>
+<p>
+    <a href="headless">Headless use</a> loads a model and chats with it through <code>IBrowserModelService</code> and
+    <code>BrowserChatSession</code>, with no library component on the page.
+</p>
+
+<h2>Browser support</h2>
+<p>
+    The models run in the browser, so what you can load depends on the browser and its hardware. The model list and the device
+    page say why a model cannot run. Chrome's built-in model needs Chrome 138 or later on desktop; WebLLM and LiteRT-LM need WebGPU.
+</p>

@@ -1,0 +1,30 @@
+@page "/best-model"
+
+<PageTitle>BrowserBestModel</PageTitle>
+
+<h1>BrowserBestModel</h1>
+<p>
+    Shows the model the selector recommends for this device, with the reason and a button that loads it. The card loads the
+    model with the same progress and errors as the model list.
+</p>
+
+<BrowserBestModel ModelLoaded="OnModelLoaded" />
+
+<h2>ModelLoaded events</h2>
+<ol class="demo-log">
+    @foreach (var line in _log)
+    {
+        <li>@line</li>
+    }
+    @if (_log.Count == 0)
+    {
+        <li class="bm-muted">No model has been loaded from this card yet.</li>
+    }
+</ol>
+
+@code {
+    private readonly List<string> _log = [];
+
+    private void OnModelLoaded(IBrowserModelInstance instance) =>
+        _log.Add($"Loaded {instance.Model.Name} at {DateTime.Now:HH:mm:ss}");
+}

@@ -1,0 +1,29 @@
+@page "/feature-tile"
+
+<PageTitle>BrowserFeatureTile</PageTitle>
+
+<h1>BrowserFeatureTile</h1>
+<p>
+    One device feature as a tile. The status word is derived from <code>Available</code> (true shows "Available", false shows
+    "Missing", null shows "Unknown") unless a <code>StatusOverride</code> is given. Colour follows the state, and the word is always
+    shown too. The tiles below show each state.
+</p>
+
+<ul class="bm-tiles">
+    @foreach (var feature in _features)
+    {
+        <BrowserFeatureTile Feature="feature" />
+    }
+</ul>
+
+@code {
+    private readonly List<DeviceFeature> _features =
+    [
+        new("WebGPU", "Adapter found, 16-bit shaders", true),
+        new("WebNN", "NPU", true),
+        new("Prompt API", "Not supported by this browser", false),
+        new("Device memory", "Not reported by this browser", null),
+        new("Gemini Nano", "Not downloaded yet", null, "Download needed"),
+        new("Browser", "Chromium 138 on Linux", null, ""),
+    ];
+}

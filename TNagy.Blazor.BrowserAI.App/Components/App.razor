@@ -1,0 +1,24 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <BasePath />
+    <ResourcePreloader />
+    <link rel="stylesheet" href="@Assets["app.css"]" />
+    <link rel="stylesheet" href="@Assets["TNagy.Blazor.BrowserAI.App.styles.css"]" />
+    <!-- The library's styles. The app's own styles come after, so they can restyle the library's --bm-* tokens. -->
+    <link rel="stylesheet" href="_content/TNagy.Blazor.BrowserAI/browser-model.css" />
+    <link rel="stylesheet" href="demo.css" />
+    <ImportMap />
+    <HeadOutlet @rendermode="InteractiveServer" />
+</head>
+
+<body>
+    <Routes @rendermode="InteractiveServer" />
+    <ReconnectModal />
+    <script src="@Assets["_framework/blazor.web.js"]"></script>
+</body>
+
+</html>

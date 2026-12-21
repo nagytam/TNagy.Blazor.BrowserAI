@@ -1,0 +1,156 @@
+/* Layout and text for the example app. The library's own look comes from browser-model.css (the --bm-* tokens). */
+.demo-shell {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    min-height: 100vh;
+}
+
+.demo-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 1rem;
+    background: var(--bm-surface-subtle);
+    border-right: 1px solid var(--bm-border);
+    color: var(--bm-text);
+}
+
+.demo-brand {
+    font-weight: 700;
+    color: var(--bm-text);
+    text-decoration: none;
+    margin-bottom: 0.5rem;
+}
+
+.demo-nav-group {
+    margin: 0.9rem 0 0.2rem;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--bm-muted);
+}
+
+.demo-link {
+    padding: 0.3rem 0.5rem;
+    border-radius: 6px;
+    color: var(--bm-text);
+    text-decoration: none;
+    font-size: 0.92rem;
+}
+
+.demo-link:hover {
+    background: var(--bm-chip);
+}
+
+.demo-link.active {
+    background: var(--bm-accent-surface);
+    color: var(--bm-accent);
+    font-weight: 600;
+}
+
+.demo-main {
+    padding: 1.25rem 1.5rem;
+    max-width: 64rem;
+    min-width: 0;
+    color: var(--bm-text);
+    background: var(--bm-surface);
+}
+
+.demo-main code {
+    font-size: 0.9em;
+}
+
+.demo-main .bm-panel,
+.demo-main section.bm-picker,
+.demo-main section.bm-best,
+.demo-main section.bm-device,
+.demo-main section.bm-endpoints,
+.demo-main section.bm-capabilities,
+.demo-main section.bm-chat {
+    margin-bottom: 1rem;
+}
+
+.demo-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+}
+
+.demo-table th,
+.demo-table td {
+    text-align: left;
+    padding: 0.45rem 0.6rem;
+    border-bottom: 1px solid var(--bm-divider);
+    vertical-align: top;
+}
+
+.demo-note {
+    border: 1px dashed var(--bm-border);
+    border-radius: 8px;
+    padding: 0.6rem 0.9rem;
+    background: var(--bm-surface-subtle);
+    color: var(--bm-muted);
+    font-size: 0.92rem;
+}
+
+.demo-current {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.4rem 0.75rem;
+    margin-bottom: 1rem;
+    border: 1px solid var(--bm-border);
+    border-radius: 8px;
+    background: var(--bm-surface-subtle);
+    font-size: 0.92rem;
+}
+
+.demo-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.demo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 0.75rem;
+}
+
+.demo-log {
+    margin: 0.5rem 0;
+    padding-left: 1.2rem;
+    font-size: 0.92rem;
+}
+
+.demo-section-stack {
+    display: grid;
+    gap: 1rem;
+}
+
+.demo-form label {
+    display: grid;
+    gap: 0.2rem;
+    font-size: 0.9rem;
+}
+
+.demo-form input {
+    padding: 0.35rem 0.5rem;
+    border: 1px solid var(--bm-border);
+    border-radius: 6px;
+    background: var(--bm-surface);
+    color: var(--bm-text);
+}
+
+@media (max-width: 760px) {
+    .demo-shell {
+        grid-template-columns: 1fr;
+    }
+
+    .demo-nav {
+        border-right: none;
+        border-bottom: 1px solid var(--bm-border);
+    }
+}
