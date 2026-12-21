@@ -1,7 +1,13 @@
 <div class="bm-panel">
     @* Each section has its own error boundary, so a failure in one leaves the others working. *@
+    <BrowserAiSection Title="The best model">
+        <ChildContent><BrowserBestModel ModelLoaded="ModelLoaded" /></ChildContent>
+    </BrowserAiSection>
     <BrowserAiSection Title="The model list">
         <ChildContent><BrowserModelPicker ModelLoaded="ModelLoaded" /></ChildContent>
+    </BrowserAiSection>
+    <BrowserAiSection Title="The device capabilities">
+        <ChildContent><BrowserDeviceCapabilities /></ChildContent>
     </BrowserAiSection>
     <BrowserAiSection Title="The endpoint list">
         <ChildContent><OpenAiEndpoints /></ChildContent>

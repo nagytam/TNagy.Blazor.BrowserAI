@@ -1,0 +1,144 @@
+@implements IDisposable
+@inject IBrowserModelService Models
+
+<section class="bm-best" aria-labelledby="bm-best-title" aria-busy="@_busy">
+    <div class="bm-header">
+        <h3 id="bm-best-title">Best model for this device</h3>
+        <button type="button" class="bm-button" @onclick="RefreshAsync" disabled="@_busy">Refresh</button>
+    </div>
+
+    @if (_recommendation is { } recommendation)
+    {
+        var model = recommendation.Listing.Model;
+        var loaded = Models.Current?.Model.Id == model.Id;
+        <div class="bm-best-body">
+            <div class="bm-best-text" data-model-id="@model.Id">
+                <p class="bm-eyebrow">Recommended</p>
+                <p class="bm-best-name"><strong>@model.Name</strong></p>
+                <ul class="bm-chips" aria-label="Model details">
+                    <li class="bm-chip">@recommendation.Listing.Runtime.Name</li>
+                    <li class="bm-chip">@TypeText(model.Type)</li>
+                </ul>
+                <p class="bm-muted bm-best-reason">Why this model: @ReasonOf(recommendation)</p>
+            </div>
+            <button type="button" class="bm-button bm-primary"
+                    disabled="@(_busy || loaded)"
+                    @onclick="() => LoadAsync(model.Id)">
+                @(loaded ? "Loaded" : "Load this model")
+            </button>
+        </div>
+
+        @if (_busy && _progress is not null)
+        {
+            <progress value="@_progress.Fraction" max="1" aria-label="Loading progress"></progress>
+            <p class="bm-muted" role="status">@_progress.Message</p>
+        }
+    }
+    else if (_busy)
+    {
+        <p class="bm-muted" role="status">Choosing a model for this device…</p>
+    }
+    else if (_error is null)
+    {
+        <p class="bm-muted">No browser model can run on this device yet. The model list shows what each runtime needs.</p>
+    }
+
+    @if (_error is not null)
+    {
+        <p class="bm-error" role="alert">@_error</p>
+    }
+</section>
+
+@code {
+    /// <summary>Raised with the loaded model once the visitor loads the recommendation.</summary>
+    [Parameter] public EventCallback<IBrowserModelInstance> ModelLoaded { get; set; }
+
+    private BrowserModelRecommendation? _recommendation;
+    private BrowserModelLoadProgress? _progress;
+    private string? _error;
+    // Starts true, so the first render says the device is being checked rather than that no model can run.
+    private bool _busy = true;
+
+    protected override void OnInitialized() => Models.CurrentChanged += OnCurrentChanged;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // Runs after the first render only, so a prerendered page does not call the browser before it exists.
+        if (firstRender)
+        {
+            await RefreshAsync();
+            StateHasChanged();
+        }
+    }
+
+    public void Dispose() => Models.CurrentChanged -= OnCurrentChanged;
+
+    private void OnCurrentChanged(object? sender, EventArgs e) => InvokeAsync(StateHasChanged);
+
+    // The selector runs inside the service: GetRecommendationAsync ranks the runnable models with BrowserModelSelector.
+    private async Task RefreshAsync()
+    {
+        _busy = true;
+        _error = null;
+        try
+        {
+            _recommendation = await Models.GetRecommendationAsync();
+        }
+        catch (BrowserModelException exception)
+        {
+            _error = exception.Message;
+            _recommendation = null;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    // Loads the recommended model the same way the picker does, so its progress and failures are shown here too.
+    private async Task LoadAsync(string modelId)
+    {
+        _busy = true;
+        _error = null;
+        _progress = null;
+        var progress = new Progress<BrowserModelLoadProgress>(value =>
+        {
+            _progress = value;
+            StateHasChanged();
+        });
+
+        try
+        {
+            var instance = await Models.LoadAsync(modelId, progress);
+            await ModelLoaded.InvokeAsync(instance);
+        }
+        catch (Exception exception) when (exception is BrowserModelException or ArgumentException)
+        {
+            _error = exception.Message;
+        }
+        catch (Exception exception)
+        {
+            _error = "Something went wrong while loading the model: " + exception.Message;
+        }
+        finally
+        {
+            _busy = false;
+            _progress = null;
+        }
+    }
+
+    // The selector's reason starts with the model's name, which the card already shows, so that prefix is dropped.
+    private static string ReasonOf(BrowserModelRecommendation recommendation)
+    {
+        var prefix = recommendation.Listing.Model.Name + ": ";
+        return recommendation.Reason.StartsWith(prefix, StringComparison.Ordinal)
+            ? recommendation.Reason[prefix.Length..]
+            : recommendation.Reason;
+    }
+
+    private static string TypeText(BrowserModelType type) => type switch
+    {
+        BrowserModelType.Reasoning => "Reasoning model",
+        _ => "Instruct model",
+    };
+}

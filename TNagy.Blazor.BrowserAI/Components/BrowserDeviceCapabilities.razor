@@ -1,0 +1,103 @@
+@inject IBrowserModelService Models
+
+<section class="bm-device" aria-labelledby="bm-device-title" aria-busy="@_busy">
+    <div class="bm-header">
+        <h3 id="bm-device-title">Device capabilities</h3>
+        <button type="button" class="bm-button" @onclick="RefreshAsync" disabled="@_busy">Refresh</button>
+    </div>
+
+    @if (_report is { } report)
+    {
+        <p class="bm-device-browser">@report.Browser</p>
+
+        <h4>Memory</h4>
+        <ul class="bm-tiles">
+            @foreach (var feature in report.Memory)
+            {
+                <BrowserFeatureTile Feature="feature" />
+            }
+        </ul>
+
+        <h4>Processors</h4>
+        <ul class="bm-tiles">
+            @foreach (var feature in report.Processors)
+            {
+                <BrowserFeatureTile Feature="feature" />
+            }
+        </ul>
+
+        <h4>Interfaces</h4>
+        <ul class="bm-tiles">
+            @foreach (var feature in report.Interfaces)
+            {
+                <BrowserFeatureTile Feature="feature" />
+            }
+        </ul>
+
+        <h4>Models</h4>
+        @if (report.RunnableModels.Count == 0)
+        {
+            <p class="bm-muted">No model can run on this device yet. The model list shows what each runtime needs.</p>
+        }
+        else
+        {
+            <p class="bm-muted">
+                <strong>@report.RunnableModels.Count</strong> of @report.TotalModels models can run here:
+            </p>
+            <ul class="bm-chips" aria-label="Models that can run on this device">
+                @foreach (var name in report.RunnableModels)
+                {
+                    <li class="bm-chip">@name</li>
+                }
+            </ul>
+        }
+    }
+    else if (_error is not null)
+    {
+        <p class="bm-error" role="alert">@_error</p>
+    }
+    else
+    {
+        <p class="bm-muted" role="status">Checking this device…</p>
+    }
+</section>
+
+@code {
+    private BrowserDeviceReport? _report;
+    private string? _error;
+    // Starts true, so the first render says the device is being checked.
+    private bool _busy = true;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // Runs after the first render only, so a prerendered page does not call the browser before it exists.
+        if (firstRender)
+        {
+            await RefreshAsync();
+            StateHasChanged();
+        }
+    }
+
+    private async Task RefreshAsync()
+    {
+        _busy = true;
+        _error = null;
+        try
+        {
+            var environment = await Models.GetEnvironmentAsync();
+            var hardware = await Models.GetHardwareAsync();
+            var runtimes = await Models.GetRuntimesAsync();
+            var models = await Models.GetModelsAsync();
+            _report = BrowserDeviceReport.From(environment, hardware, runtimes, models);
+        }
+        catch (BrowserModelException exception)
+        {
+            _error = exception.Message;
+            _report = null;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+}

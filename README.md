@@ -52,6 +52,11 @@ adjusts it for the hardware: +10 when the runtime uses the GPU (WebGPU), the NPU
 CPU cores, memory, WebGPU, the WebNN devices (`npu`, `gpu`, `cpu`) and the browser. Browsers do not expose a TPU to web pages, so
 a TPU is not detected.
 
+`BrowserBestModel` shows the recommended model by name, with a button to load it. `BrowserDeviceCapabilities` shows what this
+device can do: the browser, memory, CPU, GPU, NPU and TPU, the browser interfaces (Prompt API, WebGPU, WebNN) and the models that
+can run here. Both are sections of `BrowserAiPanel`, and they can also be used on their own. Colours come from `--bm-*` CSS
+custom properties, which a host can override, and the panel follows the visitor's dark-mode setting.
+
 ## Notes
 
 - Services are scoped: in Blazor Server each circuit has its own loaded model.

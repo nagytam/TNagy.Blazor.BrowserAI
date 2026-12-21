@@ -7,6 +7,16 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- `BrowserBestModel`: a card showing the best model this device can run, by name, with its runtime, its type and the reason,
+  and a "Load this model" button with progress. It reads the recommendation from `GetRecommendationAsync`, so the selector does
+  the ranking.
+- `BrowserDeviceCapabilities`: shows what the browser can do here: the browser, device memory and the budget per model, the
+  CPU, GPU, NPU and TPU, the Prompt API, WebGPU and WebNN, and the models that can run. Each feature is a tile with a status
+  word (Available, Missing, Download needed, Not exposed or Unknown), so colour is never the only signal. The runtime list is
+  left to the picker. `BrowserDeviceReport` builds the view from the service's answers, so it is tested without a browser.
+- The stylesheet takes its colours from `--bm-*` tokens on `:root`, so a host can restyle the library, and it follows the
+  visitor's dark-mode setting. Keyboard focus is visible on every button and input.
+- Both components are sections of `BrowserAiPanel`.
 - A `Type` (instruct or reasoning) and an AI `Score` (0 to 100) on each catalog model. The scores are editorial estimates for ranking,
   not measured benchmarks.
 - A model selector: `GetRecommendationAsync` picks the best runnable model for the device. It ranks by score, adds a bonus for
