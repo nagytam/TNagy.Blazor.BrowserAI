@@ -1,5 +1,56 @@
 /* Styles for TNagy.Blazor.BrowserAI. Link it from the host page:
-   <link rel="stylesheet" href="_content/TNagy.Blazor.BrowserAI/browser-model.css" /> */
+   <link rel="stylesheet" href="_content/TNagy.Blazor.BrowserAI/browser-model.css" />
+
+   Every colour is a --bm-* token, so a host can restyle the library by overriding the tokens on :root. Dark mode follows
+   the visitor's system setting (prefers-color-scheme). */
+:root {
+    --bm-surface: #ffffff;
+    --bm-surface-subtle: #f6f8fa;
+    --bm-text: #1f2328;
+    --bm-muted: #57606a;
+    --bm-border: #d0d7de;
+    --bm-divider: #eaeef2;
+    --bm-accent: #1f883d;
+    --bm-accent-text: #ffffff;
+    --bm-accent-surface: #f6fff8;
+    --bm-focus: #0969da;
+    --bm-ok: #1a7f37;
+    --bm-ok-surface: #dafbe1;
+    --bm-ok-text: #116329;
+    --bm-warn-surface: #fff8c5;
+    --bm-warn-text: #7d4e00;
+    --bm-bad: #cf222e;
+    --bm-bad-surface: #ffebe9;
+    --bm-bad-text: #82071e;
+    --bm-info-surface: #ddf4ff;
+    --bm-chip: #eaeef2;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bm-surface: #0d1117;
+        --bm-surface-subtle: #161b22;
+        --bm-text: #e6edf3;
+        --bm-muted: #9198a1;
+        --bm-border: #30363d;
+        --bm-divider: #21262d;
+        --bm-accent: #238636;
+        --bm-accent-text: #ffffff;
+        --bm-accent-surface: #0f2d1a;
+        --bm-focus: #58a6ff;
+        --bm-ok: #3fb950;
+        --bm-ok-surface: #0f2d1a;
+        --bm-ok-text: #56d364;
+        --bm-warn-surface: #3a2e08;
+        --bm-warn-text: #e3b341;
+        --bm-bad: #f85149;
+        --bm-bad-surface: #3d1418;
+        --bm-bad-text: #ff7b72;
+        --bm-info-surface: #0c2d48;
+        --bm-chip: #21262d;
+    }
+}
+
 .bm-panel {
     display: grid;
     gap: 1rem;
@@ -7,21 +58,18 @@
     align-items: start;
 }
 
-.bm-picker, .bm-capabilities, .bm-chat {
-    border: 1px solid #d0d7de;
+.bm-picker, .bm-capabilities, .bm-best, .bm-device, .bm-chat, .bm-endpoints {
+    border: 1px solid var(--bm-border);
     border-radius: 8px;
     padding: 0.75rem 1rem;
-    background: #fff;
+    background: var(--bm-surface);
+    color: var(--bm-text);
 }
 
+/* The recommendation is the first thing a visitor should read, so it spans the panel. */
+.bm-best { grid-column: 1 / -1; }
 .bm-chat { grid-column: 1 / -1; }
 
-.bm-endpoints {
-    border: 1px solid #d0d7de;
-    border-radius: 8px;
-    padding: 0.75rem 1rem;
-    background: #fff;
-}
 .bm-endpoints h3 { margin: 0.25rem 0; }
 .bm-endpoint-list { list-style: none; padding: 0; margin: 0.5rem 0; }
 .bm-endpoint-list li {
@@ -30,11 +78,18 @@
     align-items: flex-start;
     gap: 0.5rem;
     padding: 0.4rem 0;
-    border-top: 1px solid #eaeef2;
+    border-top: 1px solid var(--bm-divider);
 }
 .bm-endpoint-form { display: grid; gap: 0.5rem; }
 .bm-endpoint-form label { display: grid; gap: 0.2rem; font-size: 0.9rem; }
-.bm-endpoint-form input { font: inherit; padding: 0.35rem; border: 1px solid #d0d7de; border-radius: 6px; }
+.bm-endpoint-form input {
+    font: inherit;
+    padding: 0.35rem;
+    border: 1px solid var(--bm-border);
+    border-radius: 6px;
+    background: var(--bm-surface);
+    color: var(--bm-text);
+}
 .bm-endpoint-form .bm-button { justify-self: start; }
 
 .bm-header {
@@ -46,19 +101,19 @@
 
 .bm-header h3, .bm-picker h4 { margin: 0.25rem 0; }
 
-.bm-muted { color: #57606a; font-size: 0.9rem; margin: 0.25rem 0; }
+.bm-muted { color: var(--bm-muted); font-size: 0.9rem; margin: 0.25rem 0; }
 
 .bm-recommended {
-    border: 1px solid #1f883d;
+    border: 1px solid var(--bm-accent);
     border-radius: 8px;
     padding: 0.5rem 0.75rem;
     margin: 0.5rem 0;
-    background: #f6fff8;
+    background: var(--bm-accent-surface);
 }
 .bm-recommended p { margin: 0.25rem 0; }
 .bm-recommended .bm-button { margin-top: 0.25rem; }
 
-.bm-error { color: #cf222e; font-weight: 600; }
+.bm-error { color: var(--bm-bad); font-weight: 600; }
 
 .bm-state {
     font-size: 0.75rem;
@@ -66,32 +121,69 @@
     border-radius: 999px;
     padding: 0.1rem 0.5rem;
     margin-left: 0.25rem;
+    white-space: nowrap;
 }
-.bm-state.ready { background: #dafbe1; color: #116329; }
-.bm-state.download { background: #fff8c5; color: #7d4e00; }
-.bm-state.unavailable { background: #ffebe9; color: #82071e; }
+.bm-state.ready { background: var(--bm-ok-surface); color: var(--bm-ok-text); }
+.bm-state.download { background: var(--bm-warn-surface); color: var(--bm-warn-text); }
+.bm-state.unavailable { background: var(--bm-bad-surface); color: var(--bm-bad-text); }
 
 .bm-models { list-style: none; padding: 0; margin: 0; }
 .bm-model {
     display: grid;
     gap: 0.25rem;
     padding: 0.5rem 0;
-    border-top: 1px solid #eaeef2;
+    border-top: 1px solid var(--bm-divider);
 }
 
+/* Buttons and inputs show keyboard focus clearly, whatever the host page's theme. */
 .bm-button {
     font: inherit;
     padding: 0.3rem 0.75rem;
-    border: 1px solid #d0d7de;
+    border: 1px solid var(--bm-border);
     border-radius: 6px;
-    background: #f6f8fa;
+    background: var(--bm-surface-subtle);
+    color: var(--bm-text);
     cursor: pointer;
     justify-self: start;
 }
+.bm-button:hover:not(:disabled) { border-color: var(--bm-muted); }
 .bm-button:disabled { opacity: 0.5; cursor: default; }
-.bm-button.bm-primary { background: #1f883d; border-color: #1f883d; color: #fff; }
+.bm-button.bm-primary { background: var(--bm-accent); border-color: var(--bm-accent); color: var(--bm-accent-text); }
+.bm-button:focus-visible, .bm-input:focus-visible, .bm-endpoint-form input:focus-visible {
+    outline: 2px solid var(--bm-focus);
+    outline-offset: 2px;
+}
 
-progress { width: 100%; }
+progress { width: 100%; accent-color: var(--bm-accent); }
+
+/* The recommendation card: the name is the headline, the button is the next step. */
+.bm-best-body {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+}
+.bm-best-text { min-width: 16rem; flex: 1 1 20rem; }
+.bm-best-body .bm-button { justify-self: end; }
+.bm-eyebrow {
+    margin: 0.25rem 0 0;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--bm-muted);
+}
+.bm-best-name { font-size: 1.35rem; margin: 0.15rem 0 0.35rem; line-height: 1.25; }
+.bm-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; list-style: none; padding: 0; margin: 0.25rem 0; }
+.bm-chip {
+    font-size: 0.8rem;
+    padding: 0.1rem 0.55rem;
+    border-radius: 999px;
+    background: var(--bm-chip);
+    color: var(--bm-text);
+}
+.bm-best-reason { margin-top: 0.4rem; }
 
 .bm-facts {
     display: grid;
@@ -99,12 +191,52 @@ progress { width: 100%; }
     gap: 0.25rem 0.75rem;
     margin: 0.5rem 0;
 }
-.bm-facts dt { color: #57606a; }
+.bm-facts dt { color: var(--bm-muted); }
 .bm-facts dd { margin: 0; }
 
+/* Device capabilities: each feature is a tile with a status word, so the state never relies on colour or a glyph alone. */
+.bm-device h4 { margin: 0.9rem 0 0.35rem; font-size: 0.95rem; }
+.bm-device-browser { margin: 0.1rem 0 0; }
+.bm-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.bm-tile {
+    border: 1px solid var(--bm-border);
+    border-left: 4px solid var(--bm-border);
+    border-radius: 6px;
+    padding: 0.45rem 0.6rem;
+    background: var(--bm-surface);
+}
+.bm-tile.bm-available { border-left-color: var(--bm-ok); }
+.bm-tile.bm-missing { border-left-color: var(--bm-bad); }
+.bm-tile.bm-download { border-left-color: var(--bm-warn-text); }
+.bm-tile.bm-unknown, .bm-tile.bm-info { border-left-color: var(--bm-muted); }
+.bm-tile-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+.bm-tile-name { font-weight: 600; }
+.bm-tile-value { font-size: 0.85rem; color: var(--bm-muted); margin-top: 0.15rem; }
+.bm-status {
+    font-size: 0.72rem;
+    font-weight: 600;
+    border-radius: 999px;
+    padding: 0.05rem 0.45rem;
+    white-space: nowrap;
+}
+.bm-status.bm-available { background: var(--bm-ok-surface); color: var(--bm-ok-text); }
+.bm-status.bm-missing { background: var(--bm-bad-surface); color: var(--bm-bad-text); }
+.bm-status.bm-download { background: var(--bm-warn-surface); color: var(--bm-warn-text); }
+.bm-status.bm-unknown { background: var(--bm-chip); color: var(--bm-muted); }
+
+.bm-names { margin: 0.35rem 0 0; padding: 0; list-style: none; }
+
 .bm-caps-list { list-style: none; padding: 0; margin: 0; }
-.bm-on > span { color: #1a7f37; }
-.bm-off > span { color: #cf222e; }
+.bm-on > span { color: var(--bm-ok); }
+.bm-off > span { color: var(--bm-bad); }
+.bm-unknown > span { color: var(--bm-muted); }
 
 .bm-log {
     list-style: none;
@@ -115,25 +247,48 @@ progress { width: 100%; }
     max-height: 26rem;
     overflow-y: auto;
 }
-.bm-message { padding: 0.5rem 0.75rem; border-radius: 8px; background: #f6f8fa; }
-.bm-message.bm-user { background: #ddf4ff; }
-.bm-message.bm-error { background: #ffebe9; }
-.bm-role { font-size: 0.75rem; font-weight: 600; color: #57606a; }
+.bm-message { padding: 0.5rem 0.75rem; border-radius: 8px; background: var(--bm-surface-subtle); }
+.bm-message.bm-user { background: var(--bm-info-surface); }
+.bm-message.bm-error { background: var(--bm-bad-surface); }
+.bm-role { font-size: 0.75rem; font-weight: 600; color: var(--bm-muted); }
 .bm-text { white-space: pre-wrap; margin: 0.25rem 0 0; }
 
 .bm-tool { margin-top: 0.25rem; font-size: 0.85rem; }
 .bm-tool pre {
     white-space: pre-wrap;
-    background: #fff;
-    border: 1px solid #d0d7de;
+    background: var(--bm-surface);
+    border: 1px solid var(--bm-border);
     border-radius: 6px;
     padding: 0.4rem;
     margin: 0.25rem 0;
 }
 
 .bm-form { display: flex; gap: 0.5rem; align-items: flex-end; margin-top: 0.5rem; }
-.bm-input { flex: 1; font: inherit; resize: vertical; padding: 0.4rem; border-radius: 6px; border: 1px solid #d0d7de; }
+.bm-input {
+    flex: 1;
+    font: inherit;
+    resize: vertical;
+    padding: 0.4rem;
+    border-radius: 6px;
+    border: 1px solid var(--bm-border);
+    background: var(--bm-surface);
+    color: var(--bm-text);
+}
+
+/* Screen readers announce the text; sighted users see the glyph and the status word. */
+.bm-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
 
 @media (max-width: 800px) {
     .bm-panel { grid-template-columns: 1fr; }
+    .bm-best-body .bm-button { justify-self: start; }
 }

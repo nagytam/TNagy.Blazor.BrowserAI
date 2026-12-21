@@ -1,0 +1,28 @@
+<li class="bm-tile bm-@Tone">
+    <div class="bm-tile-head">
+        <span class="bm-tile-name">@Feature.Name</span>
+        @if (!string.IsNullOrEmpty(Feature.Status))
+        {
+            <span class="bm-status bm-@Tone">@Feature.Status</span>
+        }
+    </div>
+    <div class="bm-tile-value">@Feature.Value</div>
+</li>
+
+@code {
+    /// <summary>The feature to show.</summary>
+    [Parameter, EditorRequired] public DeviceFeature Feature { get; set; } = default!;
+
+    // The colour follows the state, and each state also has a word, so colour is never the only signal.
+    private string Tone => Feature.Status switch
+    {
+        "" => "info",
+        "Download needed" => "download",
+        _ => Feature.Available switch
+        {
+            true => "available",
+            false => "missing",
+            null => "unknown",
+        },
+    };
+}
