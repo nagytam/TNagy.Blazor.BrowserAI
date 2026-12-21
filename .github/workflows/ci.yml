@@ -21,21 +21,17 @@ jobs:
         with:
           dotnet-version: "11.0.x"
 
-      # The build number is the run number plus 7. The next run (run 2) is therefore 0.0.0.9, after 0.0.0.8 on NuGet.org.
-      - name: Compute build number
-        run: echo "BUILD_NUMBER=$(( ${{ github.run_number }} + 7 ))" >> "$GITHUB_ENV"
-
       - name: Restore
         run: dotnet restore TNagy.Blazor.BrowserAI.slnx
 
       - name: Build
-        run: dotnet build TNagy.Blazor.BrowserAI.slnx -c Release --no-restore -p:BuildNumber=$BUILD_NUMBER -p:ContinuousIntegrationBuild=true
+        run: dotnet build TNagy.Blazor.BrowserAI.slnx -c Release --no-restore -p:BuildNumber=${{ github.run_number }} -p:ContinuousIntegrationBuild=true
 
       - name: Test
         run: dotnet test TNagy.Blazor.BrowserAI.slnx -c Release --no-build
 
       - name: Pack
-        run: dotnet pack TNagy.Blazor.BrowserAI/TNagy.Blazor.BrowserAI.csproj -c Release --no-build -p:BuildNumber=$BUILD_NUMBER -o artifacts
+        run: dotnet pack TNagy.Blazor.BrowserAI/TNagy.Blazor.BrowserAI.csproj -c Release --no-build -p:BuildNumber=${{ github.run_number }} -o artifacts
 
       - uses: actions/upload-artifact@v4
         with:
