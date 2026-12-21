@@ -1,56 +1,42 @@
 name: Publish NuGet package
 
-# Version is 0.0.0.<run number>. Every push to main publishes. A manual run only packs, unless the NUGET_PUBLISH variable is "true".
+# Runs only after the CI workflow finishes, and publishes only when that run succeeded on a push to main. It uses the packages
+# that CI built, tested and uploaded, so nothing is rebuilt here. The version is 0.0.0.<CI run number>, the same as the packages.
 on:
-  push:
-    branches:
-      - main
-  workflow_dispatch:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
 
 permissions:
   contents: read
+  # Lets the job download the CI run's artifacts.
+  actions: read
   # Lets the job request an OIDC token for NuGet.org trusted publishing. No API key is stored.
   id-token: write
 
 jobs:
   publish:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main'
     # Must match the environment named in the NuGet.org trusted publishing policy.
     environment: production
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: "11.0.x"
-
-      - name: Restore
-        run: dotnet restore TNagy.Blazor.BrowserAI.slnx
-
-      - name: Build
-        run: dotnet build TNagy.Blazor.BrowserAI.slnx -c Release --no-restore -p:BuildNumber=${{ github.run_number }} -p:ContinuousIntegrationBuild=true
-
-      - name: Test
-        run: dotnet test TNagy.Blazor.BrowserAI.slnx -c Release --no-build
-
-      - name: Pack
-        run: dotnet pack TNagy.Blazor.BrowserAI/TNagy.Blazor.BrowserAI.csproj -c Release --no-build -p:BuildNumber=${{ github.run_number }} -o artifacts
-
-      - uses: actions/upload-artifact@v4
+      - name: Download packages from the CI run
+        uses: actions/download-artifact@v4
         with:
           name: nuget-packages
           path: artifacts/
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
 
       # Exchanges the job's OIDC token for a short-lived NuGet API key. The policy on nuget.org must name this repository and workflow.
       - name: NuGet login (trusted publishing)
         id: login
-        if: github.event_name == 'push' || vars.NUGET_PUBLISH == 'true'
         uses: NuGet/login@v1
         with:
           user: ${{ vars.NUGET_USER }}
 
       - name: Push to NuGet.org
-        if: github.event_name == 'push' || vars.NUGET_PUBLISH == 'true'
         env:
           NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
         run: |
