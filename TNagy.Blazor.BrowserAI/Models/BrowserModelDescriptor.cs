@@ -23,6 +23,16 @@ namespace TNagy.Blazor.BrowserAI.Models;
 /// </param>
 /// <param name="ScoreIsBenchmarked">True when <see cref="Score"/> is a published benchmark result (benchmarked); false when it is an estimate.</param>
 /// <param name="ScoreSource">Where a benchmarked score comes from. Null for an estimate.</param>
+/// <param name="License">
+/// The licence of the model's weights, as the upstream publisher states it: an SPDX identifier (such as <c>Apache-2.0</c>) or
+/// the licence's name (such as <c>Llama 3.2 Community License</c>). Null when the entry does not declare one. For a conversion,
+/// this is the licence of the model it is built from.
+/// </param>
+/// <param name="LicenseUrl">The licence text or the model card that states it. Null when none is given.</param>
+/// <param name="LicenseRestricted">
+/// True when the licence adds use conditions beyond permissive terms, such as an acceptable-use policy, a notice requirement,
+/// a non-commercial or research-only limit, or an acceptance step before download. False for permissive licences.
+/// </param>
 public sealed record BrowserModelDescriptor(
     string Id,
     string Name,
@@ -38,7 +48,10 @@ public sealed record BrowserModelDescriptor(
     double? Score = null,
     ModelBenchmarks? Benchmarks = null,
     bool ScoreIsBenchmarked = false,
-    string? ScoreSource = null);
+    string? ScoreSource = null,
+    string? License = null,
+    string? LicenseUrl = null,
+    bool LicenseRestricted = false);
 
 /// <summary>The published benchmark results of one model, and where they were published.</summary>
 /// <param name="Source">The page the results come from, such as the model card.</param>

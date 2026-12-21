@@ -1,0 +1,39 @@
+name: CI
+
+# Builds, tests and packs every push to main. Packages are uploaded as an artifact; the publish-nuget workflow picks them up
+# after this run succeeds. A manual run builds, tests and packs only.
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "11.0.x"
+
+      - name: Restore
+        run: dotnet restore TNagy.Blazor.BrowserAI.slnx
+
+      - name: Build
+        run: dotnet build TNagy.Blazor.BrowserAI.slnx -c Release --no-restore -p:BuildNumber=${{ github.run_number }} -p:ContinuousIntegrationBuild=true
+
+      - name: Test
+        run: dotnet test TNagy.Blazor.BrowserAI.slnx -c Release --no-build
+
+      - name: Pack
+        run: dotnet pack TNagy.Blazor.BrowserAI/TNagy.Blazor.BrowserAI.csproj -c Release --no-build -p:BuildNumber=${{ github.run_number }} -o artifacts
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nuget-packages
+          path: artifacts/

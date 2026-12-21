@@ -27,6 +27,19 @@ public class BrowserModelCatalogTests
     }
 
     [TestMethod]
+    public void Default_EveryModelDeclaresItsLicence()
+    {
+        foreach (var model in BrowserModelCatalog.Default)
+        {
+            Assert.IsFalse(string.IsNullOrWhiteSpace(model.License), $"{model.Name} declares no licence.");
+            if (model.LicenseUrl is not null)
+            {
+                Assert.IsTrue(Uri.IsWellFormedUriString(model.LicenseUrl, UriKind.Absolute), $"{model.Name} has a malformed licence URL.");
+            }
+        }
+    }
+
+    [TestMethod]
     public void Default_EveryModelRunsOnAKnownRuntime()
     {
         foreach (var model in BrowserModelCatalog.Default)
