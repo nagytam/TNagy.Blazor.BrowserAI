@@ -7,6 +7,13 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- A `Type` (instruct or reasoning) and an AI `Score` (0 to 100) on each catalog model. The scores are editorial estimates for ranking,
+  not measured benchmarks.
+- A model selector: `GetRecommendationAsync` picks the best runnable model for the device. It ranks by score, adds a bonus for
+  GPU, NPU or built-in accelerators, and takes a penalty for CPU-only, experimental WebNN and memory-tight models. The picker shows
+  the recommendation with a "Load recommended" button.
+- `GetHardwareAsync` and `BrowserHardwareProfile`: the browser, CPU cores, WebGPU adapter, NPU (WebNN's `npu` device, probed by
+  opening a context) and Chrome's built-in model. No browser exposes a TPU to a web page, so a TPU is not detected.
 - Blazor components and services for small language models that run in the browser: Chrome's built-in model (Prompt API),
   WebLLM, Transformers.js, LiteRT-LM, wllama and WebNN.
 - OpenAI-compatible endpoints as an additional model source.

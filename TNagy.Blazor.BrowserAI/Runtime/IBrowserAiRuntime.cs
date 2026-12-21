@@ -6,7 +6,17 @@ namespace TNagy.Blazor.BrowserAI.Runtime;
 /// <param name="WebNn">Whether the browser exposes navigator.ml (the WebNN API).</param>
 /// <param name="Browser">Which browser this is, read from its user agent. Null when the page could not report it.</param>
 /// <param name="Memory">The memory the browser reports. Null when the page could not report it.</param>
-public sealed record BrowserProbeResult(PromptApiProbe PromptApi, WebGpuProbe WebGpu, bool WebNn = false, BrowserIdentity? Browser = null, MemoryProbe? Memory = null);
+/// <param name="WebNnDevices">
+/// The WebNN device types that could be opened here: "npu", "gpu" and "cpu". Empty when WebNN is absent, and null when the
+/// page did not check them.
+/// </param>
+public sealed record BrowserProbeResult(
+    PromptApiProbe PromptApi,
+    WebGpuProbe WebGpu,
+    bool WebNn = false,
+    BrowserIdentity? Browser = null,
+    MemoryProbe? Memory = null,
+    IReadOnlyList<string>? WebNnDevices = null);
 
 /// <summary>The browser's name, version and engine (Chromium, Gecko, WebKit or unknown), with its platform. "Unknown" when the user agent is unrecognised.</summary>
 public sealed record BrowserIdentity(string Name, string? Version, string Engine, string Platform, bool Mobile);

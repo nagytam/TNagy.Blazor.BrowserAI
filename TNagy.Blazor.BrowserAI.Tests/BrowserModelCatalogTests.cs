@@ -61,6 +61,16 @@ public class BrowserModelCatalogTests
     }
 
     [TestMethod]
+    public void Default_EveryModelHasATypeAndAScoreFrom0To100()
+    {
+        foreach (var model in BrowserModelCatalog.Default)
+        {
+            Assert.IsTrue(model.Score is >= 0 and <= 100, $"{model.Name} needs a score from 0 to 100.");
+            Assert.IsTrue(Enum.IsDefined(model.Type), $"{model.Name} declares an unknown type.");
+        }
+    }
+
+    [TestMethod]
     public void Default_DeclaresNoVisionOrAudio_BecauseTheChatSendsTextOnly()
     {
         Assert.IsTrue(BrowserModelCatalog.Default.All(model => !model.Vision && !model.Audio));

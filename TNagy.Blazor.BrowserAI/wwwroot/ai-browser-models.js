@@ -26,9 +26,30 @@ export async function probe() {
             shaderF16: adapter?.features.has("shader-f16") ?? false,
         },
         webNn: typeof navigator.ml !== "undefined",
+        webNnDevices: await webNnDevices(),
         browser: browserIdentity(),
         memory: memoryProbe(),
     };
+}
+
+// The WebNN device types the browser can open: "npu", "gpu" and "cpu". WebNN does not list its devices, so each type is
+// tried by opening a context on it; a type the device lacks makes the call throw. The contexts are dropped at once.
+async function webNnDevices() {
+    if (typeof navigator.ml === "undefined") {
+        return [];
+    }
+
+    const found = [];
+    for (const deviceType of ["npu", "gpu", "cpu"]) {
+        try {
+            await navigator.ml.createContext({ deviceType });
+            found.push(deviceType);
+        } catch {
+            // This device type is not present, or the browser refuses it.
+        }
+    }
+
+    return found;
 }
 
 // Which browser this is, read from its user agent. The user-agent rules come first in the list, because Edge and Opera
