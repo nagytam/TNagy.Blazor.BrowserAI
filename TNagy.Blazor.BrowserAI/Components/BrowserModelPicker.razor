@@ -12,6 +12,28 @@
         <p class="bm-muted">@BrowserLine(_environment)</p>
     }
 
+    @if (_hardware is not null)
+    {
+        <p class="bm-muted">@FeatureLine(_hardware)</p>
+    }
+
+    @if (_recommendation is { } recommendation)
+    {
+        var recommendedLoaded = Models.Current?.Model.Id == recommendation.Listing.Model.Id;
+        <div class="bm-recommended">
+            <div>
+                <strong>Recommended for this device: @recommendation.Listing.Model.Name</strong>
+                <span class="bm-muted"> · @TypeText(recommendation.Listing.Model.Type)@ScoreText(recommendation.Listing.Model.Score)</span>
+            </div>
+            <p class="bm-muted">@recommendation.Reason</p>
+            <button type="button" class="bm-button bm-primary"
+                    disabled="@(_busy || recommendedLoaded)"
+                    @onclick="() => LoadAsync(recommendation.Listing.Model.Id)">
+                @(recommendedLoaded ? "Loaded" : "Load recommended")
+            </button>
+        </div>
+    }
+
     @if (_listings is null)
     {
         <p class="bm-muted">Checking the runtimes on this device…</p>
@@ -31,13 +53,19 @@
                     @foreach (var listing in group)
                     {
                         var loaded = Models.Current?.Model.Id == listing.Model.Id;
+                        var isRecommended = _recommendation?.Listing.Model.Id == listing.Model.Id;
                         <li class="bm-model">
                             <div>
                                 <strong>@listing.Model.Name</strong>
+                                @if (isRecommended)
+                                {
+                                    <span class="bm-state bm-ready">recommended</span>
+                                }
                                 @if (listing.Model.ParametersBillions is double size)
                                 {
                                     <span class="bm-muted"> · @size B parameters</span>
                                 }
+                                <span class="bm-muted"> · @TypeText(listing.Model.Type)@ScoreText(listing.Model.Score)</span>
                             </div>
                             <div class="bm-muted">@string.Join(", ", listing.Model.Languages)</div>
                             <div class="bm-muted">@(listing.IsRunnable ? listing.Fit?.Reason : listing.Reason)</div>
@@ -71,6 +99,8 @@
 
     private IReadOnlyList<BrowserModelListing>? _listings;
     private BrowserEnvironment? _environment;
+    private BrowserHardwareProfile? _hardware;
+    private BrowserModelRecommendation? _recommendation;
     private BrowserModelLoadProgress? _progress;
     private string? _error;
     private bool _busy;
@@ -121,6 +151,8 @@
             await Models.Endpoints.RefreshAsync();
             _listings = await Models.GetModelsAsync();
             _environment = await Models.GetEnvironmentAsync();
+            _hardware = await Models.GetHardwareAsync();
+            _recommendation = await Models.GetRecommendationAsync();
         }
         catch (BrowserModelException exception)
         {
@@ -175,6 +207,26 @@
             : "no memory budget, so models are tried without a memory check";
         return $"{browser}: {memory}; {budget}.";
     }
+
+    // The hardware the selector reads. A TPU is not listed, because no browser exposes one to a web page.
+    private static string FeatureLine(BrowserHardwareProfile hardware)
+    {
+        var cpu = hardware.CpuCores is int cores ? $"{cores} CPU cores" : "CPU cores not reported";
+        var gpu = hardware.GpuAdapter ? (hardware.ShaderF16 ? "GPU (WebGPU, 16-bit shaders)" : "GPU (WebGPU)") : "no GPU adapter";
+        var npu = !hardware.WebNn ? "no NPU (WebNN absent)"
+            : hardware.Npu ? "NPU (WebNN)"
+            : hardware.WebNnDevices.Count == 0 ? "NPU not checked"
+            : "no NPU";
+        return $"Hardware: {cpu}; {gpu}; {npu}; TPU not exposed to web pages.";
+    }
+
+    private static string TypeText(BrowserModelType type) => type switch
+    {
+        BrowserModelType.Reasoning => "reasoning",
+        _ => "instruct",
+    };
+
+    private static string ScoreText(int? score) => score is int value ? $" · score {value}" : " · not scored";
 
     private static string StateText(BrowserRuntimeState state) => state switch
     {

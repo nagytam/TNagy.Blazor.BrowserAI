@@ -1,5 +1,15 @@
 namespace TNagy.Blazor.BrowserAI.Models;
 
+/// <summary>What a model is tuned for.</summary>
+public enum BrowserModelType
+{
+    /// <summary>An instruction-tuned chat model that answers directly.</summary>
+    Instruct,
+
+    /// <summary>A chat model with a reasoning mode that thinks before it answers.</summary>
+    Reasoning,
+}
+
 /// <summary>Progress of a model load. <see cref="Fraction"/> runs from 0 to 1; it stays at 0 while the runtime cannot report it.</summary>
 public sealed record BrowserModelLoadProgress(double Fraction, string Message);
 

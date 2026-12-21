@@ -39,6 +39,19 @@ Add the component to a page:
 The library's JavaScript is served from `_content/TNagy.Blazor.BrowserAI/`; the page must allow it to load the runtimes from
 `esm.run` (WebLLM, Transformers.js, LiteRT-LM and wllama) when those runtimes are used.
 
+## Choosing a model
+
+Each catalog model has a `Type` (`Instruct` or `Reasoning`) and a `Score` (0 to 100). The scores are editorial estimates that
+rank the models by size and family; they are not measured benchmarks, so replace them in `BrowserModelOptions.Models` if you
+have your own.
+
+`GetRecommendationAsync` (on `IBrowserModelService`) picks the best model this device can run. It starts from the score and
+adjusts it for the hardware: +10 when the runtime uses the GPU (WebGPU), the NPU (WebNN) or Chrome's built-in accelerator;
+-5 when it runs on the CPU; -10 for experimental WebNN; -3 when the model needs more than three quarters of the memory budget; -5 for a model over
+1 B parameters on two CPU cores or fewer. Endpoint models are not ranked. `GetHardwareAsync` returns the profile it reads:
+CPU cores, memory, WebGPU, the WebNN devices (`npu`, `gpu`, `cpu`) and the browser. Browsers do not expose a TPU to web pages, so
+a TPU is not detected.
+
 ## Notes
 
 - Services are scoped: in Blazor Server each circuit has its own loaded model.

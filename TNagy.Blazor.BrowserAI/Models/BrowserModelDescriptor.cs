@@ -12,6 +12,11 @@ namespace TNagy.Blazor.BrowserAI.Models;
 /// The memory the loaded model needs, in MB: an estimate from the model's size, to be checked against the browser's budget.
 /// Null when the runtime manages the memory itself (Gemini Nano, which Chrome checks before it offers the model).
 /// </param>
+/// <param name="Type">What the model is tuned for. See <see cref="BrowserModelType"/>.</param>
+/// <param name="Score">
+/// The model's AI score, 0 to 100, on a relative scale across the catalog. It is a declared estimate, not a measured benchmark.
+/// Null when the model is not scored; the selector then ranks it as 0.
+/// </param>
 public sealed record BrowserModelDescriptor(
     string Id,
     string Name,
@@ -22,7 +27,9 @@ public sealed record BrowserModelDescriptor(
     bool Audio,
     int? ContextWindowTokens,
     string NativeToolSupport,
-    double? MemoryMb = null);
+    double? MemoryMb = null,
+    BrowserModelType Type = BrowserModelType.Instruct,
+    int? Score = null);
 
 /// <summary>
 /// Whether a model fits the memory the browser may use. <see cref="BudgetMb"/> is null when the browser does not report its

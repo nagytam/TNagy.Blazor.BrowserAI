@@ -48,6 +48,16 @@
 
 .bm-muted { color: #57606a; font-size: 0.9rem; margin: 0.25rem 0; }
 
+.bm-recommended {
+    border: 1px solid #1f883d;
+    border-radius: 8px;
+    padding: 0.5rem 0.75rem;
+    margin: 0.5rem 0;
+    background: #f6fff8;
+}
+.bm-recommended p { margin: 0.25rem 0; }
+.bm-recommended .bm-button { margin-top: 0.25rem; }
+
 .bm-error { color: #cf222e; font-weight: 600; }
 
 .bm-state {

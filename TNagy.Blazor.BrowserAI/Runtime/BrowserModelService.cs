@@ -37,6 +37,15 @@ public interface IBrowserModelService
     /// <summary>The browser's identity and the memory it may use for models.</summary>
     Task<BrowserEnvironment> GetEnvironmentAsync(CancellationToken ct = default);
 
+    /// <summary>The browser and the hardware features the model selector reads: CPU, GPU, NPU and the browser itself.</summary>
+    Task<BrowserHardwareProfile> GetHardwareAsync(CancellationToken ct = default);
+
+    /// <summary>
+    /// The best browser model this device can run, ranked by its AI score and adjusted for the hardware. Null when no browser
+    /// model can run here. Endpoint models are not considered.
+    /// </summary>
+    Task<BrowserModelRecommendation?> GetRecommendationAsync(CancellationToken ct = default);
+
     /// <summary>
     /// Loads a listed model as the current one. Every model loaded before is unloaded first, so one model is loaded at a time.
     /// Throws <see cref="BrowserModelUnavailableException"/> when the model cannot run.
@@ -124,6 +133,19 @@ public sealed class BrowserModelService(
         return probe is null
             ? new BrowserEnvironment(null, null, null)
             : new BrowserEnvironment(probe.Browser, probe.Memory, BrowserMemoryPolicy.BudgetMb(probe.Memory, options));
+    }
+
+    public async Task<BrowserHardwareProfile> GetHardwareAsync(CancellationToken ct = default)
+    {
+        var (probe, _) = await ProbeOrErrorAsync(ct);
+        return BrowserHardwareProfile.From(probe);
+    }
+
+    public async Task<BrowserModelRecommendation?> GetRecommendationAsync(CancellationToken ct = default)
+    {
+        var listings = await GetModelsAsync(ct);
+        var hardware = await GetHardwareAsync(ct);
+        return BrowserModelSelector.Select(listings, hardware);
     }
 
     public async Task<IBrowserModelInstance> LoadAsync(string modelId, IProgress<BrowserModelLoadProgress>? progress = null, CancellationToken ct = default)
