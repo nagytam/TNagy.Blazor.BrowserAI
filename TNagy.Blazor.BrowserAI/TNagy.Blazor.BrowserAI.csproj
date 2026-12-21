@@ -25,6 +25,10 @@
 
   <ItemGroup>
     <None Include="..\README.md" Pack="true" PackagePath="\" />
+    <!-- The licence of this package, and the notices and licence texts of the third-party components it uses. -->
+    <None Include="..\LICENSE" Pack="true" PackagePath="\" />
+    <None Include="..\THIRD-PARTY-NOTICES.md" Pack="true" PackagePath="\" />
+    <None Include="..\licenses\*.txt" Pack="true" PackagePath="licenses\" />
   </ItemGroup>
 
 </Project>

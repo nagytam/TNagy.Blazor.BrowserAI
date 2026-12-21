@@ -8,52 +8,93 @@ namespace TNagy.Blazor.BrowserAI.Runtime;
 /// library never loads it. Every failure in the browser is reported as a <see cref="BrowserRuntimeException"/> with the reason.
 /// Cancelling a call stops the wait, not the work in the browser; a cancelled boot is undone by the caller with UnloadAsync.
 /// </summary>
+/// <remarks>
+/// Each JS call is wrapped in its own try/catch, which is what the Blazor analyzer (BL0016) checks for. The translation
+/// itself is shared through <see cref="Translate"/>.
+/// </remarks>
 public sealed class BrowserAiRuntime(IJSRuntime js) : IBrowserAiRuntime
 {
     private const string ModulePath = "./_content/TNagy.Blazor.BrowserAI/ai-browser-models.js";
+    private readonly object _moduleLock = new();
     private Task<IJSObjectReference>? _module;
 
     public async Task<BrowserProbeResult> ProbeAsync(CancellationToken ct = default)
     {
         var module = await ModuleAsync(ct);
-        return await Run("check the browser", () => module.InvokeAsync<BrowserProbeResult>("probe", ct, Array.Empty<object?>()));
+        try
+        {
+            return await module.InvokeAsync<BrowserProbeResult>("probe", ct, Array.Empty<object?>());
+        }
+        catch (Exception exception) when (exception is JSException or JSDisconnectedException)
+        {
+            throw Translate("check the browser", exception);
+        }
     }
 
     public async Task<BrowserRuntimeFacts> BootAsync(string runtimeId, string modelId, string slot, IProgress<BrowserModelLoadProgress>? progress, CancellationToken ct = default)
     {
         var module = await ModuleAsync(ct);
         using var sink = DotNetObjectReference.Create(new ProgressSink(progress));
-        return await Run($"load {modelId}", () => module.InvokeAsync<BrowserRuntimeFacts>("boot", ct, new object?[] { runtimeId, modelId, sink, slot }));
+        try
+        {
+            return await module.InvokeAsync<BrowserRuntimeFacts>("boot", ct, new object?[] { runtimeId, modelId, sink, slot });
+        }
+        catch (Exception exception) when (exception is JSException or JSDisconnectedException)
+        {
+            throw Translate($"load {modelId}", exception);
+        }
     }
 
     public async Task<string> GenerateAsync(string slot, IReadOnlyList<PromptMessage> messages, GenerationOptions options, CancellationToken ct = default)
     {
         var module = await ModuleAsync(ct);
-        return await Run("run the model", () => module.InvokeAsync<string>("generate", ct, new object?[] { slot, messages, options }));
+        try
+        {
+            return await module.InvokeAsync<string>("generate", ct, new object?[] { slot, messages, options });
+        }
+        catch (Exception exception) when (exception is JSException or JSDisconnectedException)
+        {
+            throw Translate("run the model", exception);
+        }
     }
 
     public async Task InterruptAsync(string slot, CancellationToken ct = default)
     {
         var module = await ModuleAsync(ct);
-        await RunVoid("interrupt the model", () => module.InvokeVoidAsync("interrupt", ct, new object?[] { slot }));
+        try
+        {
+            await module.InvokeVoidAsync("interrupt", ct, new object?[] { slot });
+        }
+        catch (Exception exception) when (exception is JSException or JSDisconnectedException)
+        {
+            throw Translate("interrupt the model", exception);
+        }
     }
 
     public async Task UnloadAsync(string slot, CancellationToken ct = default)
     {
         var module = await ModuleAsync(ct);
-        await RunVoid("unload the model", () => module.InvokeVoidAsync("unload", ct, new object?[] { slot }));
+        try
+        {
+            await module.InvokeVoidAsync("unload", ct, new object?[] { slot });
+        }
+        catch (Exception exception) when (exception is JSException or JSDisconnectedException)
+        {
+            throw Translate("unload the model", exception);
+        }
     }
 
     public async ValueTask DisposeAsync()
     {
-        if (_module is null)
+        var cached = CachedModule();
+        if (cached is null)
         {
             return;
         }
 
         try
         {
-            var module = await _module;
+            var module = await cached;
             await module.DisposeAsync();
         }
         catch (Exception exception) when (exception is JSException or JSDisconnectedException or BrowserModelException)
@@ -64,46 +105,50 @@ public sealed class BrowserAiRuntime(IJSRuntime js) : IBrowserAiRuntime
 
     private async Task<IJSObjectReference> ModuleAsync(CancellationToken ct)
     {
-        var pending = _module ??= js.InvokeAsync<IJSObjectReference>("import", ModulePath).AsTask();
+        // Under the lock, so two first calls cannot both start an import.
+        Task<IJSObjectReference> pending;
+        lock (_moduleLock)
+        {
+            pending = _module ??= ImportAsync();
+        }
+
         try
         {
             return await pending.WaitAsync(ct);
-        }
-        catch (Exception exception) when (exception is JSException or JSDisconnectedException)
-        {
-            throw Translate("load the browser module", exception);
         }
         finally
         {
             // A failed import is not cached, so the next call tries again.
             if (pending.IsFaulted)
             {
-                _module = null;
+                lock (_moduleLock)
+                {
+                    if (ReferenceEquals(_module, pending))
+                    {
+                        _module = null;
+                    }
+                }
             }
         }
     }
 
-    private static async Task<T> Run<T>(string action, Func<ValueTask<T>> call)
+    private Task<IJSObjectReference>? CachedModule()
     {
-        try
+        lock (_moduleLock)
         {
-            return await call();
-        }
-        catch (Exception exception) when (exception is JSException or JSDisconnectedException)
-        {
-            throw Translate(action, exception);
+            return _module;
         }
     }
 
-    private static async Task RunVoid(string action, Func<ValueTask> call)
+    private async Task<IJSObjectReference> ImportAsync()
     {
         try
         {
-            await call();
+            return await js.InvokeAsync<IJSObjectReference>("import", ModulePath);
         }
         catch (Exception exception) when (exception is JSException or JSDisconnectedException)
         {
-            throw Translate(action, exception);
+            throw Translate("load the browser module", exception);
         }
     }
 

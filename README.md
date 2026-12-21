@@ -47,4 +47,5 @@ The library's JavaScript is served from `_content/TNagy.Blazor.BrowserAI/`; the 
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE). The third-party runtimes and models that the library uses, with their licences, are listed in
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

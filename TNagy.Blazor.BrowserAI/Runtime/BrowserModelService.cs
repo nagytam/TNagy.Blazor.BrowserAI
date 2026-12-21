@@ -67,6 +67,10 @@ public sealed class BrowserModelService(
     private const string SlotPrefix = "browser-model-";
     private readonly IReadOnlyList<IBrowserRuntimeProvider> _providers = providers.ToList();
     private readonly SemaphoreSlim _gate = new(1, 1);
+    // Threading: _gate serialises loads and unloads, and may be held across awaits. _stateLock guards the fields that the
+    // readable properties (Current, Loaded) see, and is only ever held for a short, await-free section. Lock order: _gate,
+    // then _stateLock. Events are raised after _stateLock is released.
+    private readonly object _stateLock = new();
     private readonly List<LoadedModel> _loaded = [];
     private IBrowserModelInstance? _current;
     private int _slotCount;
@@ -74,9 +78,18 @@ public sealed class BrowserModelService(
     /// <summary>A loaded model and the browser slot it runs in. An endpoint model has no slot.</summary>
     private sealed record LoadedModel(IBrowserModelInstance Instance, string? Slot);
 
-    public IBrowserModelInstance? Current => _current;
+    public IBrowserModelInstance? Current
+    {
+        get
+        {
+            lock (_stateLock)
+            {
+                return _current;
+            }
+        }
+    }
 
-    public IReadOnlyList<IBrowserModelInstance> Loaded => _loaded.Select(entry => entry.Instance).ToList();
+    public IReadOnlyList<IBrowserModelInstance> Loaded => LoadedSnapshot().Select(entry => entry.Instance).ToList();
 
     public event EventHandler? CurrentChanged;
 
@@ -123,7 +136,7 @@ public sealed class BrowserModelService(
             RequireRunnable(listing);
             await UnloadAllCoreAsync();
             var instance = await LoadListingCoreAsync(listing, progress, ct);
-            _current = instance;
+            SetCurrent(instance);
             CurrentChanged?.Invoke(this, EventArgs.Empty);
             return instance;
         }
@@ -172,22 +185,19 @@ public sealed class BrowserModelService(
         await _gate.WaitAsync(ct);
         try
         {
-            var index = _loaded.FindIndex(entry => ReferenceEquals(entry.Instance, instance));
-            if (index < 0)
+            var entry = TakeLoaded(instance);
+            if (entry is null)
             {
                 return;
             }
 
-            var entry = _loaded[index];
-            _loaded.RemoveAt(index);
             if (entry.Slot is not null)
             {
                 await runtime.UnloadAsync(entry.Slot);
             }
 
-            if (ReferenceEquals(_current, instance))
+            if (ClearCurrentIf(instance))
             {
-                _current = null;
                 CurrentChanged?.Invoke(this, EventArgs.Empty);
             }
         }
@@ -207,8 +217,11 @@ public sealed class BrowserModelService(
         {
             // The page or the circuit is gone, so the browser has already released the models.
         }
-
-        _gate.Dispose();
+        finally
+        {
+            // Released even when the unload failed in an unexpected way, so the gate is never left half-used.
+            _gate.Dispose();
+        }
     }
 
     private async Task<BrowserModelListing> ListingOfAsync(string modelId, CancellationToken ct) =>
@@ -261,7 +274,7 @@ public sealed class BrowserModelService(
         }
 
         var instance = new BrowserModelInstance(model, BrowserModelCapabilities.Resolve(model, facts), runtime, slot);
-        _loaded.Add(new LoadedModel(instance, slot));
+        Track(new LoadedModel(instance, slot));
         return instance;
     }
 
@@ -282,11 +295,79 @@ public sealed class BrowserModelService(
             return;
         }
 
-        var together = need + _loaded.Sum(entry => entry.Instance.Model.MemoryMb ?? 0);
+        var together = need + LoadedSnapshot().Sum(entry => entry.Instance.Model.MemoryMb ?? 0);
         if (together > budget)
         {
             throw new BrowserModelUnavailableException(
                 $"With the models already loaded, {model.Name} would need {together:N0} MB, and the browser may use {budget:N0} MB for models.");
+        }
+    }
+
+    // The state helpers. Each takes _stateLock for a moment and never awaits while holding it.
+    private void Track(LoadedModel entry)
+    {
+        lock (_stateLock)
+        {
+            _loaded.Add(entry);
+        }
+    }
+
+    private List<LoadedModel> LoadedSnapshot()
+    {
+        lock (_stateLock)
+        {
+            return _loaded.ToList();
+        }
+    }
+
+    private LoadedModel? TakeLoaded(IBrowserModelInstance instance)
+    {
+        lock (_stateLock)
+        {
+            var index = _loaded.FindIndex(entry => ReferenceEquals(entry.Instance, instance));
+            if (index < 0)
+            {
+                return null;
+            }
+
+            var entry = _loaded[index];
+            _loaded.RemoveAt(index);
+            return entry;
+        }
+    }
+
+    private void SetCurrent(IBrowserModelInstance instance)
+    {
+        lock (_stateLock)
+        {
+            _current = instance;
+        }
+    }
+
+    /// <summary>Clears the current model when it is the given one. Returns true when it was cleared.</summary>
+    private bool ClearCurrentIf(IBrowserModelInstance instance)
+    {
+        lock (_stateLock)
+        {
+            if (!ReferenceEquals(_current, instance))
+            {
+                return false;
+            }
+
+            _current = null;
+            return true;
+        }
+    }
+
+    private (bool WasCurrent, List<LoadedModel> Entries) TakeAll()
+    {
+        lock (_stateLock)
+        {
+            var wasCurrent = _current is not null;
+            var entries = _loaded.ToList();
+            _loaded.Clear();
+            _current = null;
+            return (wasCurrent, entries);
         }
     }
 
@@ -325,7 +406,9 @@ public sealed class BrowserModelService(
     private IBrowserModelInstance AddEndpointModel(BrowserModelListing listing, IProgress<BrowserModelLoadProgress>? progress)
     {
         var endpointId = listing.Runtime.RuntimeId["openai:".Length..];
-        var state = endpoints.Endpoints.First(candidate => candidate.Endpoint.Id == endpointId);
+        // The endpoint may have been removed after the listing was made; that is a model that cannot run now, not a bug.
+        var state = endpoints.Endpoints.FirstOrDefault(candidate => candidate.Endpoint.Id == endpointId)
+            ?? throw new BrowserModelUnavailableException($"The endpoint of {listing.Model.Name} was removed. Refresh the list and choose again.");
         var modelId = listing.Model.Name;
 
         progress?.Report(new BrowserModelLoadProgress(1, $"Using {modelId} on {state.Endpoint.Name}"));
@@ -338,7 +421,7 @@ public sealed class BrowserModelService(
             state.Endpoint.BaseUrl,
             endpoints.ApiKeyOf(endpointId) ?? string.Empty,
             modelId);
-        _loaded.Add(new LoadedModel(instance, null));
+        Track(new LoadedModel(instance, null));
         return instance;
     }
 
@@ -399,22 +482,33 @@ public sealed class BrowserModelService(
         }
     }
 
-    /// <summary>Unloads every loaded model. Returns true when the current model was among them.</summary>
+    /// <summary>
+    /// Unloads every loaded model. Returns true when the current model was among them. Every slot is attempted, even when one
+    /// fails, so a failure does not leave the other models holding memory; the first failure is then rethrown.
+    /// </summary>
     private async Task<bool> UnloadAllCoreAsync()
     {
-        var wasCurrent = _current is not null;
-        var entries = _loaded.ToList();
-        _loaded.Clear();
-        _current = null;
+        var (wasCurrent, entries) = TakeAll();
+
+        BrowserModelException? first = null;
         foreach (var entry in entries)
         {
-            if (entry.Slot is not null)
+            if (entry.Slot is null)
+            {
+                continue;
+            }
+
+            try
             {
                 await runtime.UnloadAsync(entry.Slot);
             }
+            catch (BrowserModelException exception)
+            {
+                first ??= exception;
+            }
         }
 
-        return wasCurrent;
+        return first is not null ? throw first : wasCurrent;
     }
 
     private static BrowserRuntimeStatus MissingRuntime(string runtimeId) =>

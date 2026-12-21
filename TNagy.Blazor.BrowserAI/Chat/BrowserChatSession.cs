@@ -11,20 +11,41 @@ namespace TNagy.Blazor.BrowserAI.Chat;
 /// </summary>
 public sealed class BrowserChatSession(IBrowserModelInstance model, IReadOnlyList<IBrowserTool> tools, string? systemPrompt = null, int maxToolSteps = 4)
 {
+    // _messages is guarded by _lock, which is held only for the list operation itself. _sendGate makes sends run one at a time,
+    // so two sends cannot interleave their messages in the history.
+    private readonly object _lock = new();
+    private readonly SemaphoreSlim _sendGate = new(1, 1);
     private readonly List<ChatMessage> _messages = [];
-    private readonly Dictionary<string, IBrowserTool> _toolsByName = tools.ToDictionary(tool => tool.Name, StringComparer.Ordinal);
+    private readonly Dictionary<string, IBrowserTool> _toolsByName = BuildToolIndex(tools);
 
     public IBrowserModelInstance Model => model;
 
-    public IReadOnlyList<ChatMessage> Messages => _messages;
+    /// <summary>A snapshot of the conversation. It does not change when messages are added later.</summary>
+    public IReadOnlyList<ChatMessage> Messages => Snapshot();
 
     /// <summary>Raised whenever a message is added or the conversation is cleared.</summary>
     public event EventHandler? Changed;
 
-    /// <summary>Sends the visitor's text and returns the model's final answer. Cancelling interrupts the answer in progress.</summary>
+    /// <summary>
+    /// Sends the visitor's text and returns the model's final answer. Cancelling interrupts the answer in progress. A send
+    /// that starts while another is running waits for it to finish.
+    /// </summary>
     public async Task<ChatMessage> SendAsync(string text, CancellationToken ct = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(text);
+        await _sendGate.WaitAsync(ct);
+        try
+        {
+            return await SendCoreAsync(text, ct);
+        }
+        finally
+        {
+            _sendGate.Release();
+        }
+    }
+
+    private async Task<ChatMessage> SendCoreAsync(string text, CancellationToken ct)
+    {
         Add(new ChatMessage(ChatRole.User, text.Trim()));
 
         var round = 0;
@@ -58,15 +79,46 @@ public sealed class BrowserChatSession(IBrowserModelInstance model, IReadOnlyLis
 
     public void Clear()
     {
-        _messages.Clear();
+        lock (_lock)
+        {
+            _messages.Clear();
+        }
+
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
     private ChatMessage Add(ChatMessage message)
     {
-        _messages.Add(message);
+        lock (_lock)
+        {
+            _messages.Add(message);
+        }
+
         Changed?.Invoke(this, EventArgs.Empty);
         return message;
+    }
+
+    private List<ChatMessage> Snapshot()
+    {
+        lock (_lock)
+        {
+            return _messages.ToList();
+        }
+    }
+
+    private static Dictionary<string, IBrowserTool> BuildToolIndex(IReadOnlyList<IBrowserTool> tools)
+    {
+        var index = new Dictionary<string, IBrowserTool>(StringComparer.Ordinal);
+        foreach (var tool in tools)
+        {
+            // A duplicate name would make one tool unreachable, so it is refused with the name in the message.
+            if (!index.TryAdd(tool.Name, tool))
+            {
+                throw new ArgumentException($"Two tools are named \"{tool.Name}\". Tool names must be unique.", nameof(tools));
+            }
+        }
+
+        return index;
     }
 
     private List<PromptMessage> BuildPrompt()
@@ -81,7 +133,7 @@ public sealed class BrowserChatSession(IBrowserModelInstance model, IReadOnlyLis
             prompt.Add(new PromptMessage("system", system));
         }
 
-        foreach (var message in _messages.Where(message => !message.IsError))
+        foreach (var message in Snapshot().Where(message => !message.IsError))
         {
             if (message.Role == ChatRole.User)
             {
