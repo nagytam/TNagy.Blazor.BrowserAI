@@ -1,8 +1,17 @@
 <div class="bm-panel">
-    <BrowserModelPicker ModelLoaded="ModelLoaded" />
-    <OpenAiEndpoints />
-    <BrowserModelCapabilitiesView />
-    <BrowserChat SystemPrompt="SystemPrompt" Tools="Tools" />
+    @* Each section has its own error boundary, so a failure in one leaves the others working. *@
+    <BrowserAiSection Title="The model list">
+        <ChildContent><BrowserModelPicker ModelLoaded="ModelLoaded" /></ChildContent>
+    </BrowserAiSection>
+    <BrowserAiSection Title="The endpoint list">
+        <ChildContent><OpenAiEndpoints /></ChildContent>
+    </BrowserAiSection>
+    <BrowserAiSection Title="The capabilities view">
+        <ChildContent><BrowserModelCapabilitiesView /></ChildContent>
+    </BrowserAiSection>
+    <BrowserAiSection Title="The chat">
+        <ChildContent><BrowserChat SystemPrompt="SystemPrompt" Tools="Tools" /></ChildContent>
+    </BrowserAiSection>
 </div>
 
 @code {

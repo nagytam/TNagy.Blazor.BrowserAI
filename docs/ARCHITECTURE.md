@@ -1,4 +1,4 @@
-# TNagy.Blazor.BrowserAI: architecture and review
+# TNagy.Blazor.BrowserAI: architecture
 
 ## Solution layout
 
@@ -9,6 +9,9 @@
 | `Directory.Packages.props` | Central package versions. Projects reference packages without versions. |
 | `TNagy.Blazor.BrowserAI/` | Razor class library (NuGet package `TNagy.Blazor.BrowserAI`). |
 | `TNagy.Blazor.BrowserAI.Tests/` | MSTest project; references the library. Not packable. |
+| `LICENSE` | The library's MIT licence. Packed with the package. |
+| `THIRD-PARTY-NOTICES.md` | The third-party runtimes and models, with versions and licences. Packed with the package. |
+| `licenses/` | Licence texts of the third-party runtimes. Packed with the package. |
 | `.github/workflows/publish-nuget.yml` | Builds, tests, packs and pushes to NuGet.org on each push to `main`. Version is `0.0.0.<run number>`. |
 
 ## Layers
@@ -19,35 +22,35 @@
    `OpenAiEndpointRegistry` manages endpoints. `BrowserAiRuntime` is the only class that talks to JavaScript.
 3. **Chat** (`Chat/`): `BrowserChatSession` runs the tool loop; `ToolCallProtocol` parses text `<tool_call>` blocks so tool use
    does not depend on any runtime's API.
-4. **UI** (`Components/`): Razor components over the services.
+4. **UI** (`Components/`): Razor components over the services. `BrowserAiPanel` wraps each section in `BrowserAiSection`, an
+   error boundary with a "Try again" button, so one failing section leaves the others working.
 5. **Browser code** (`wwwroot/`): `ai-browser-models.js` (main thread, Prompt API) and a Web Worker for WebLLM, Transformers.js,
    LiteRT-LM, wllama and WebNN.
 
 Extension points: `IBrowserRuntimeProvider` (new runtime status), `IBrowserTool` (new tools), `IOpenAiEndpoints`.
 
-## Review findings
+## Threading
 
-Fixed in this change:
+The services are scoped, so one instance serves one circuit (Blazor Server) or the app (Blazor WebAssembly). Each one is safe
+to call from more than one continuation at a time:
 
-- **Endpoint models ignored the runtime switch.** `RuntimeEnabled["openai"] = false` hid nothing for endpoint models, so they
-  could still load. Endpoint runtime status now goes through the same `Configured` check as the browser runtimes.
-- **`BrowserModelService` needs `HttpClient`, which Blazor Server does not register.** `AddBrowserModels` now adds a scoped
-  `HttpClient` when none is registered (`TryAdd`, so Blazor WebAssembly's registration is kept).
-- **Build and test wiring was incomplete.** The library had no target framework or nullable setting, and the test project had
-  no test SDK or MSTest references. Both are fixed; the solution builds and 47 tests pass.
+- **`BrowserModelService`.** `_gate` serialises loads and unloads and may be held across awaits. `_stateLock` guards the
+  loaded-model list and the current model, and is held only for an await-free section. `Current` and `Loaded` read under that
+  lock and return snapshots. Events are raised after the lock is released.
+- **`OpenAiEndpointRegistry`.** The endpoint list is guarded by a lock and is never held across an await. A refresh works on a
+  snapshot, so adding or removing an endpoint during a listing is safe. Each endpoint's result is read and written under its own
+  lock.
+- **`BrowserChatSession`.** `SendAsync` calls run one at a time (`_sendGate`), so messages from two sends cannot interleave.
+  `Messages` returns a snapshot.
+- **`BrowserModelInstance` and `OpenAiModelInstance`.** Each serialises its own generations with a gate.
+- **`BrowserAiRuntime`.** The JS module is imported once, under a lock.
 
-Open, for the owner to decide:
+## Open items
 
-- **Licence is not chosen.** The package has no `PackageLicenseExpression`, so NuGet shows a warning on pack. Pick a licence
-  and set it in `Directory.Build.props`.
-- **Third-party scripts load from `esm.run` without integrity checks.** The worker imports WebLLM, Transformers.js, LiteRT-LM and
-  wllama from a CDN at pinned versions, but without Subresource Integrity, and `@huggingface/transformers@4` is a major-only pin.
-  Hosts with a strict CSP must allow `esm.run`. Consider vendoring the modules or pinning exact versions.
 - **Live models are not in the test suite.** Tests use fakes. Browser behaviour is verified only by hand.
-- **Thread safety of `BrowserModelService.Loaded`.** It reads `_loaded` without taking the gate. It is safe in the usual single-
-  threaded Blazor circuit, but not for other callers.
-- **Build warnings BL0012 and BL0016.** `BrowserAiRuntime` calls JS interop without try/catch in several places (the caller
-  translates failures), and `BrowserModelPicker.RefreshAsync` calls `StateHasChanged` unnecessarily. Harmless, but noisy.
+- **Third-party scripts load from `esm.run` without integrity checks.** The worker imports WebLLM, Transformers.js, LiteRT-LM and
+  wllama at exact versions (listed in `THIRD-PARTY-NOTICES.md`), but without Subresource Integrity. Hosts with a strict CSP must
+  allow `esm.run`. The Transformers.js and LiteRT-LM pins were set in this round, and have not yet been run in a browser.
 
 ## Publishing
 

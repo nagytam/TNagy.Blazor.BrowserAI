@@ -3,8 +3,9 @@
 // (ai-browser-models.js) sends { id, type: "boot" | "ask" | "stop", ... } and gets back { id, ok, result | error }, or
 // { type: "progress", id, progress, text } while a model loads. An "interrupt" message has no id and no reply.
 const webLlmUrl = "https://esm.run/@mlc-ai/web-llm@0.2.89";
-const transformersUrl = "https://esm.run/@huggingface/transformers@4";
-const liteRtUrl = "https://esm.run/@litert-lm/core";
+// Every CDN module is pinned to an exact version, and the versions are the ones listed in THIRD-PARTY-NOTICES.md.
+const transformersUrl = "https://esm.run/@huggingface/transformers@4.3.2";
+const liteRtUrl = "https://esm.run/@litert-lm/core@0.21.0";
 const wllamaUrl = "https://esm.run/@wllama/wllama@3.6.1";
 const wllamaWasmUrl = "https://esm.run/@wllama/wllama@3.6.1/esm/wasm-from-cdn.js";
 let webLlm = null;

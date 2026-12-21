@@ -48,9 +48,12 @@ public interface IOpenAiEndpoints
 /// </remarks>
 public sealed class OpenAiEndpointRegistry(HttpClient http) : IOpenAiEndpoints
 {
+    // _lock guards the list only. It is never held across an await: a refresh works on a snapshot, so an endpoint added or
+    // removed while a listing is in flight cannot break the enumeration.
+    private readonly object _lock = new();
     private readonly List<Entry> _entries = [];
 
-    public IReadOnlyList<OpenAiEndpointState> Endpoints => _entries.Select(entry => entry.State).ToList();
+    public IReadOnlyList<OpenAiEndpointState> Endpoints => Snapshot().Select(entry => entry.State).ToList();
 
     public event EventHandler? Changed;
 
@@ -59,15 +62,29 @@ public sealed class OpenAiEndpointRegistry(HttpClient http) : IOpenAiEndpoints
         var address = ParseBaseUrl(baseUrl);
         var endpoint = new OpenAiEndpoint(Guid.NewGuid().ToString("N"), string.IsNullOrWhiteSpace(name) ? address.Host : name.Trim(), address.AbsoluteUri.TrimEnd('/'));
         var entry = new Entry(endpoint, apiKey.Trim());
-        _entries.Add(entry);
-        await ListModelsAsync(entry, ct);
+        lock (_lock)
+        {
+            _entries.Add(entry);
+        }
+
+        try
+        {
+            await ListModelsAsync(entry, ct);
+        }
+        catch (OperationCanceledException)
+        {
+            // A cancelled add must not leave a half-listed endpoint behind.
+            Forget(entry);
+            throw;
+        }
+
         Changed?.Invoke(this, EventArgs.Empty);
         return entry.State;
     }
 
     public async Task RefreshAsync(CancellationToken ct = default)
     {
-        foreach (var entry in _entries)
+        foreach (var entry in Snapshot())
         {
             await ListModelsAsync(entry, ct);
         }
@@ -75,14 +92,36 @@ public sealed class OpenAiEndpointRegistry(HttpClient http) : IOpenAiEndpoints
 
     public void Remove(string endpointId)
     {
-        if (_entries.RemoveAll(entry => entry.Endpoint.Id == endpointId) > 0)
+        bool removed;
+        lock (_lock)
+        {
+            removed = _entries.RemoveAll(entry => entry.Endpoint.Id == endpointId) > 0;
+        }
+
+        if (removed)
         {
             Changed?.Invoke(this, EventArgs.Empty);
         }
     }
 
     public string? ApiKeyOf(string endpointId) =>
-        _entries.FirstOrDefault(entry => entry.Endpoint.Id == endpointId)?.ApiKey is { Length: > 0 } key ? key : null;
+        Snapshot().FirstOrDefault(entry => entry.Endpoint.Id == endpointId)?.ApiKey is { Length: > 0 } key ? key : null;
+
+    private List<Entry> Snapshot()
+    {
+        lock (_lock)
+        {
+            return _entries.ToList();
+        }
+    }
+
+    private void Forget(Entry entry)
+    {
+        lock (_lock)
+        {
+            _entries.Remove(entry);
+        }
+    }
 
     private static Uri ParseBaseUrl(string baseUrl)
     {
@@ -127,6 +166,11 @@ public sealed class OpenAiEndpointRegistry(HttpClient http) : IOpenAiEndpoints
         {
             entry.Fail("The endpoint did not return a model list in the OpenAI format.");
         }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            // Not expected, but the endpoint must show as failed rather than as an empty, available list.
+            entry.Fail("Listing the models failed unexpectedly: " + exception.Message);
+        }
     }
 
     // The OpenAI list format: { "data": [ { "id": "..." }, ... ] }.
@@ -139,7 +183,8 @@ public sealed class OpenAiEndpointRegistry(HttpClient http) : IOpenAiEndpoints
         }
 
         return data.EnumerateArray()
-            .Where(item => item.TryGetProperty("id", out var id) && id.ValueKind == JsonValueKind.String)
+            .Where(item => item.ValueKind == JsonValueKind.Object
+                && item.TryGetProperty("id", out var id) && id.ValueKind == JsonValueKind.String)
             .Select(item => item.GetProperty("id").GetString()!)
             .Distinct(StringComparer.Ordinal)
             .OrderBy(id => id, StringComparer.OrdinalIgnoreCase)
@@ -150,6 +195,8 @@ public sealed class OpenAiEndpointRegistry(HttpClient http) : IOpenAiEndpoints
 
     private sealed class Entry(OpenAiEndpoint endpoint, string apiKey)
     {
+        // A listing writes the result while the UI reads it, so the result is read and written under one lock.
+        private readonly object _lock = new();
         private IReadOnlyList<string> _modelIds = [];
         private string? _error;
 
@@ -157,18 +204,33 @@ public sealed class OpenAiEndpointRegistry(HttpClient http) : IOpenAiEndpoints
 
         public string ApiKey { get; } = apiKey;
 
-        public OpenAiEndpointState State => new(Endpoint, _modelIds, _error);
+        public OpenAiEndpointState State
+        {
+            get
+            {
+                lock (_lock)
+                {
+                    return new OpenAiEndpointState(Endpoint, _modelIds, _error);
+                }
+            }
+        }
 
         public void Succeed(IReadOnlyList<string> modelIds)
         {
-            _modelIds = modelIds;
-            _error = null;
+            lock (_lock)
+            {
+                _modelIds = modelIds;
+                _error = null;
+            }
         }
 
         public void Fail(string error)
         {
-            _modelIds = [];
-            _error = error;
+            lock (_lock)
+            {
+                _modelIds = [];
+                _error = error;
+            }
         }
     }
 }
@@ -239,7 +301,9 @@ internal sealed class OpenAiModelInstance(BrowserModelDescriptor model, BrowserM
         if (document.RootElement.TryGetProperty("choices", out var choices)
             && choices.ValueKind == JsonValueKind.Array
             && choices.GetArrayLength() > 0
+            && choices[0].ValueKind == JsonValueKind.Object
             && choices[0].TryGetProperty("message", out var message)
+            && message.ValueKind == JsonValueKind.Object
             && message.TryGetProperty("content", out var content)
             && content.ValueKind == JsonValueKind.String)
         {

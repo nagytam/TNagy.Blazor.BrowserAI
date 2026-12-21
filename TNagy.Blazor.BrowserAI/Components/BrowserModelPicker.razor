@@ -87,6 +87,7 @@
         if (firstRender)
         {
             await RefreshAsync();
+            StateHasChanged();
         }
     }
 
@@ -126,8 +127,6 @@
             _error = exception.Message;
             _listings = Array.Empty<BrowserModelListing>();
         }
-
-        StateHasChanged();
     }
 
     private async Task LoadAsync(string modelId)
@@ -149,6 +148,11 @@
         catch (Exception exception) when (exception is BrowserModelException or ArgumentException)
         {
             _error = exception.Message;
+        }
+        catch (Exception exception)
+        {
+            // An unexpected failure is shown rather than thrown, as in the chat, so the page keeps working.
+            _error = "Something went wrong while loading the model: " + exception.Message;
         }
         finally
         {
