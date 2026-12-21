@@ -1,15 +1,11 @@
 name: Publish NuGet package
 
-# Publishes when a version tag such as v1.2.0 is pushed. Run it by hand to pack without pushing (leave NUGET_PUBLISH unset).
+# Version is 0.0.0.<run number>. Every push to main publishes. A manual run only packs, unless the NUGET_PUBLISH variable is "true".
 on:
   push:
-    tags:
-      - "v*"
+    branches:
+      - main
   workflow_dispatch:
-    inputs:
-      version:
-        description: "Package version, for example 1.2.0"
-        required: true
 
 permissions:
   contents: read
@@ -24,27 +20,17 @@ jobs:
         with:
           dotnet-version: "11.0.x"
 
-      - name: Work out the version
-        id: version
-        run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            VERSION="${{ inputs.version }}"
-          else
-            VERSION="${GITHUB_REF_NAME#v}"
-          fi
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-
       - name: Restore
         run: dotnet restore TNagy.Blazor.BrowserAI.slnx
 
       - name: Build
-        run: dotnet build TNagy.Blazor.BrowserAI.slnx -c Release --no-restore -p:Version=${{ steps.version.outputs.version }} -p:ContinuousIntegrationBuild=true
+        run: dotnet build TNagy.Blazor.BrowserAI.slnx -c Release --no-restore -p:BuildNumber=${{ github.run_number }} -p:ContinuousIntegrationBuild=true
 
       - name: Test
         run: dotnet test TNagy.Blazor.BrowserAI.slnx -c Release --no-build
 
       - name: Pack
-        run: dotnet pack TNagy.Blazor.BrowserAI/TNagy.Blazor.BrowserAI.csproj -c Release --no-build -p:Version=${{ steps.version.outputs.version }} -o artifacts
+        run: dotnet pack TNagy.Blazor.BrowserAI/TNagy.Blazor.BrowserAI.csproj -c Release --no-build -p:BuildNumber=${{ github.run_number }} -o artifacts
 
       - uses: actions/upload-artifact@v4
         with:

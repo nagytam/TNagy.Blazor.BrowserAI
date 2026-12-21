@@ -9,7 +9,7 @@
 | `Directory.Packages.props` | Central package versions. Projects reference packages without versions. |
 | `TNagy.Blazor.BrowserAI/` | Razor class library (NuGet package `TNagy.Blazor.BrowserAI`). |
 | `TNagy.Blazor.BrowserAI.Tests/` | MSTest project; references the library. Not packable. |
-| `.github/workflows/publish-nuget.yml` | Builds, tests, packs and pushes to NuGet.org on a `v*` tag. |
+| `.github/workflows/publish-nuget.yml` | Builds, tests, packs and pushes to NuGet.org on each push to `main`. Version is `0.0.0.<run number>`. |
 
 ## Layers
 
@@ -54,8 +54,8 @@ Open, for the owner to decide:
 Pack locally:
 
 ```bash
-dotnet pack TNagy.Blazor.BrowserAI/TNagy.Blazor.BrowserAI.csproj -c Release -p:Version=1.0.0 -o artifacts
+dotnet pack TNagy.Blazor.BrowserAI/TNagy.Blazor.BrowserAI.csproj -c Release -p:BuildNumber=1 -o artifacts
 ```
 
-Release: push a tag `v1.0.0`. The workflow pushes `*.nupkg` and `*.snupkg` to NuGet.org using the repository secret
+Release: merging to `main` runs the workflow, which pushes `*.nupkg` and `*.snupkg` to NuGet.org using the repository secret
 `NUGET_API_KEY`. Without that secret the push step fails, which is deliberate.

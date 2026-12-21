@@ -10,8 +10,9 @@
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <Authors>Tamas Nagy</Authors>
     <Copyright>Copyright © Tamas Nagy 2026</Copyright>
-    <!-- One version for the whole solution. CI overrides it with the release tag, for example -p:Version=1.2.0. -->
-    <Version>1.0.0</Version>
+    <!-- Version 0.0.0.BuildNumber. CI passes the build number (-p:BuildNumber=...); a local build uses 0. -->
+    <BuildNumber Condition="'$(BuildNumber)' == ''">0</BuildNumber>
+    <Version>0.0.0.$(BuildNumber)</Version>
   </PropertyGroup>
 
 </Project>
