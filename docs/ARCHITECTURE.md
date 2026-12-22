@@ -56,7 +56,7 @@ to call from more than one continuation at a time:
 - **Live models are not in the test suite.** Tests use fakes. Browser behaviour is verified only by hand.
 - **Third-party scripts load from `esm.run` without integrity checks.** The worker imports WebLLM, Transformers.js, LiteRT-LM and
   wllama at exact versions (listed in `THIRD-PARTY-NOTICES.md`), but without Subresource Integrity. Hosts with a strict CSP must
-  allow `esm.run`. The Transformers.js and LiteRT-LM pins were set in this round, and have not yet been run in a browser.
+  allow `esm.run`, and `cdn.jsdelivr.net` for the wllama WebAssembly file. The Transformers.js and LiteRT-LM pins were set in this round, and have not yet been run in a browser.
 
 ## Publishing
 

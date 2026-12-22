@@ -84,10 +84,9 @@ public sealed class OpenAiEndpointRegistry(HttpClient http) : IOpenAiEndpoints
 
     public async Task RefreshAsync(CancellationToken ct = default)
     {
-        foreach (var entry in Snapshot())
-        {
-            await ListModelsAsync(entry, ct);
-        }
+        // The endpoints are listed side by side, so one slow endpoint does not hold up the others. Each listing records its own
+        // result, and ListModelsAsync does not throw for a failed endpoint, so one failure does not stop the rest.
+        await Task.WhenAll(Snapshot().Select(entry => ListModelsAsync(entry, ct)));
 
         // The listed models may have changed, so the pickers must read them again.
         Changed?.Invoke(this, EventArgs.Empty);
@@ -137,6 +136,12 @@ public sealed class OpenAiEndpointRegistry(HttpClient http) : IOpenAiEndpoints
         if (uri.UserInfo.Length > 0)
         {
             throw new ArgumentException("The base URL must not contain a user name or password. Enter the API key in its own field.", nameof(baseUrl));
+        }
+
+        // "/models" and "/chat/completions" are appended to the address, so a query or a fragment would end up in the wrong place.
+        if (uri.Query.Length > 0 || uri.Fragment.Length > 0)
+        {
+            throw new ArgumentException("The base URL must not contain a query or a fragment, such as ?key=... . Enter the API key in its own field.", nameof(baseUrl));
         }
 
         return uri;

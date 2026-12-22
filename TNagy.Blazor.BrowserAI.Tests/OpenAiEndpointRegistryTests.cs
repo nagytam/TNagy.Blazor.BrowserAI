@@ -83,6 +83,38 @@ public class OpenAiEndpointRegistryTests
     }
 
     [TestMethod]
+    public async Task AddAsync_AddressWithQueryOrFragment_IsRefused()
+    {
+        var registry = new OpenAiEndpointRegistry(new HttpClient(new StubHandler(_ => StubHandler.Json("{\"data\":[]}"))));
+
+        var query = await Assert.ThrowsExactlyAsync<ArgumentException>(() =>
+            registry.AddAsync("x", "https://example.test/v1?key=abc", string.Empty));
+        var fragment = await Assert.ThrowsExactlyAsync<ArgumentException>(() =>
+            registry.AddAsync("x", "https://example.test/v1#models", string.Empty));
+
+        StringAssert.Contains(query.Message, "query");
+        StringAssert.Contains(fragment.Message, "fragment");
+        Assert.AreEqual(0, registry.Endpoints.Count, "the address is not kept");
+    }
+
+    [TestMethod]
+    public async Task RefreshAsync_ListsSeveralEndpointsAndOneFailureDoesNotStopTheOthers()
+    {
+        var handler = new StubHandler(request => request.RequestUri!.Host == "bad.test"
+            ? new HttpResponseMessage(HttpStatusCode.InternalServerError) { Content = new StringContent("down") }
+            : StubHandler.Json("{\"data\":[{\"id\":\"good-model\"}]}"));
+        var registry = new OpenAiEndpointRegistry(new HttpClient(handler));
+        await registry.AddAsync("Good", "https://good.test/v1", string.Empty);
+        await registry.AddAsync("Bad", "https://bad.test/v1", string.Empty);
+
+        await registry.RefreshAsync();
+
+        var states = registry.Endpoints;
+        Assert.AreEqual("good-model", states.Single(state => state.Endpoint.Name == "Good").ModelIds.Single());
+        Assert.IsNotNull(states.Single(state => state.Endpoint.Name == "Bad").Error);
+    }
+
+    [TestMethod]
     public async Task RefreshAsync_RaisesChangedSoThePickersReadTheNewList()
     {
         var reply = "{\"data\":[{\"id\":\"one\"}]}";

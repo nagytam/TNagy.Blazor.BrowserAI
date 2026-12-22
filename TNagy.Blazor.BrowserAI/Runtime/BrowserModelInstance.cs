@@ -26,9 +26,11 @@ internal sealed class BrowserModelInstance(BrowserModelDescriptor model, Browser
     public async Task<string> GenerateAsync(IReadOnlyList<PromptMessage> messages, GenerationOptions options, CancellationToken ct = default)
     {
         await _gate.WaitAsync(ct);
-        using var registration = ct.Register(Interrupt);
         try
         {
+            // The registration is disposed inside the gate. Disposed after the release, a cancel that arrives in that gap
+            // would interrupt the next caller's generation.
+            using var registration = ct.Register(Interrupt);
             return await runtime.GenerateAsync(slot, messages, options, ct);
         }
         finally

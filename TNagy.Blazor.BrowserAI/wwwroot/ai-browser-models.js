@@ -26,10 +26,18 @@ export async function probe() {
             shaderF16: adapter?.features.has("shader-f16") ?? false,
         },
         webNn: typeof navigator.ml !== "undefined",
-        webNnDevices: await webNnDevices(),
+        webNnDevices: await webNnDevicesOnce(),
         browser: browserIdentity(),
         memory: memoryProbe(),
     };
+}
+
+// The WebNN devices do not change while the page is open, and every probe runs this search. The search is therefore made
+// once per page, and later probes reuse its answer.
+let webNnDevicesFound = null;
+function webNnDevicesOnce() {
+    webNnDevicesFound ??= webNnDevices();
+    return webNnDevicesFound;
 }
 
 // The WebNN device types the browser can open: "npu", "gpu" and "cpu". WebNN does not list its devices, so each type is

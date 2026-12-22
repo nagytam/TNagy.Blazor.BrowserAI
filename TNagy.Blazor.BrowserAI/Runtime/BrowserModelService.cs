@@ -415,7 +415,7 @@ public sealed class BrowserModelService(
     // An endpoint model needs no browser load, so it takes no slot.
     private IBrowserModelInstance AddEndpointModel(BrowserModelListing listing, IProgress<BrowserModelLoadProgress>? progress)
     {
-        var endpointId = listing.Runtime.RuntimeId["openai:".Length..];
+        var endpointId = listing.Runtime.RuntimeId[(OpenAiRuntimes.Id.Length + 1)..];
         // The endpoint may have been removed after the listing was made; that is a model that cannot run now, not a bug.
         var state = endpoints.Endpoints.FirstOrDefault(candidate => candidate.Endpoint.Id == endpointId)
             ?? throw new BrowserModelUnavailableException($"The endpoint of {listing.Model.Name} was removed. Refresh the list and choose again.");
