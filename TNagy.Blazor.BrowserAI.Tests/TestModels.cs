@@ -10,6 +10,10 @@ internal static class TestModels
     public static BrowserModelDescriptor WebLlm(string id, double memoryMb) =>
         new(id, "Model " + id, BrowserRuntimes.WebLlm, 1.0, ["English"], false, false, null, "Not documented", memoryMb);
 
+    /// <summary>A Prompt API model. It declares no memory, because Chrome manages it.</summary>
+    public static BrowserModelDescriptor PromptApi() =>
+        new("gemini-nano", "Gemini Nano", BrowserRuntimes.PromptApi, null, ["English"], false, false, null, "Not documented", null);
+
     public static BrowserModelDescriptor WithMemory(double? memoryMb, bool vision = false, int? contextWindow = null) =>
         new(
             Id: "test-model",

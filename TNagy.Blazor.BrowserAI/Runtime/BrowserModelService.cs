@@ -25,6 +25,9 @@ public interface IBrowserModelService
     /// <summary>Raised when the current model changes, including when it is unloaded.</summary>
     event EventHandler? CurrentChanged;
 
+    /// <summary>Raised when the set of loaded models changes: a load, a replacement, or an unload of one model or all of them.</summary>
+    event EventHandler? LoadedChanged;
+
     /// <summary>The OpenAI-compatible endpoints the visitor added.</summary>
     IOpenAiEndpoints Endpoints { get; }
 
@@ -36,6 +39,12 @@ public interface IBrowserModelService
 
     /// <summary>The browser's identity and the memory it may use for models.</summary>
     Task<BrowserEnvironment> GetEnvironmentAsync(CancellationToken ct = default);
+
+    /// <summary>
+    /// The memory the loaded models use together, summed, against the budget. Models loaded with <see cref="LoadAlongsideAsync"/>
+    /// and <see cref="LoadAsync"/> are both counted.
+    /// </summary>
+    Task<BrowserMemoryUsage> GetMemoryUsageAsync(CancellationToken ct = default);
 
     /// <summary>The browser and the hardware features the model selector reads: CPU, GPU, NPU and the browser itself.</summary>
     Task<BrowserHardwareProfile> GetHardwareAsync(CancellationToken ct = default);
@@ -54,8 +63,9 @@ public interface IBrowserModelService
 
     /// <summary>
     /// Loads a listed model into a slot of its own, and keeps the models already loaded. The new model is not the current one.
-    /// The models loaded together must fit the browser's memory budget together, when the device memory is known. Throws
-    /// <see cref="BrowserModelUnavailableException"/> when the model cannot run or does not fit with the others.
+    /// The declared memory of all loaded models, the new one included, must fit the browser's memory budget together, when the
+    /// device memory is known (see <see cref="GetMemoryUsageAsync"/>). A model that is already loaded is refused. Throws
+    /// <see cref="BrowserModelUnavailableException"/> when the model cannot run, is already loaded, or does not fit with the others.
     /// </summary>
     Task<IBrowserModelInstance> LoadAlongsideAsync(string modelId, IProgress<BrowserModelLoadProgress>? progress = null, CancellationToken ct = default);
 
@@ -102,6 +112,8 @@ public sealed class BrowserModelService(
 
     public event EventHandler? CurrentChanged;
 
+    public event EventHandler? LoadedChanged;
+
     public IOpenAiEndpoints Endpoints => endpoints;
 
     public async Task<IReadOnlyList<BrowserRuntimeStatus>> GetRuntimesAsync(CancellationToken ct = default)
@@ -135,6 +147,13 @@ public sealed class BrowserModelService(
             : new BrowserEnvironment(probe.Browser, probe.Memory, BrowserMemoryPolicy.BudgetMb(probe.Memory, options));
     }
 
+    public async Task<BrowserMemoryUsage> GetMemoryUsageAsync(CancellationToken ct = default)
+    {
+        var (probe, _) = await ProbeOrErrorAsync(ct);
+        var budget = probe is null ? null : BrowserMemoryPolicy.BudgetMb(probe.Memory, options);
+        return MemoryUsageOf(LoadedSnapshot(), budget);
+    }
+
     public async Task<BrowserHardwareProfile> GetHardwareAsync(CancellationToken ct = default)
     {
         var (probe, _) = await ProbeOrErrorAsync(ct);
@@ -160,6 +179,7 @@ public sealed class BrowserModelService(
             var instance = await LoadListingCoreAsync(listing, progress, ct);
             SetCurrent(instance);
             CurrentChanged?.Invoke(this, EventArgs.Empty);
+            LoadedChanged?.Invoke(this, EventArgs.Empty);
             return instance;
         }
         finally
@@ -176,8 +196,11 @@ public sealed class BrowserModelService(
         try
         {
             RequireRunnable(listing);
+            RequireNotLoaded(listing.Model);
             await RequireSharedBudgetAsync(listing.Model, ct);
-            return await LoadListingCoreAsync(listing, progress, ct);
+            var instance = await LoadListingCoreAsync(listing, progress, ct);
+            LoadedChanged?.Invoke(this, EventArgs.Empty);
+            return instance;
         }
         finally
         {
@@ -221,6 +244,8 @@ public sealed class BrowserModelService(
             {
                 CurrentChanged?.Invoke(this, EventArgs.Empty);
             }
+
+            LoadedChanged?.Invoke(this, EventArgs.Empty);
         }
         finally
         {
@@ -317,11 +342,33 @@ public sealed class BrowserModelService(
             return;
         }
 
-        var together = need + LoadedSnapshot().Sum(entry => entry.Instance.Model.MemoryMb ?? 0);
+        var usage = MemoryUsageOf(LoadedSnapshot(), budget);
+        var together = need + usage.MeasuredMb;
         if (together > budget)
         {
             throw new BrowserModelUnavailableException(
-                $"With the models already loaded, {model.Name} would need {together:N0} MB, and the browser may use {budget:N0} MB for models.");
+                $"With the {usage.LoadedModels} model(s) already loaded, {model.Name} would need {together:N0} MB, and the browser may use {budget:N0} MB for models together.");
+        }
+    }
+
+    /// <summary>
+    /// Sums the declared memory of the loaded browser models. An endpoint model uses no memory here, and a browser model that
+    /// declares none is counted as unmeasured rather than as zero MB silently.
+    /// </summary>
+    private static BrowserMemoryUsage MemoryUsageOf(IReadOnlyList<LoadedModel> loaded, double? budgetMb)
+    {
+        var browser = loaded.Where(entry => entry.Instance.Model.Runtime != OpenAiRuntimes.Id).Select(entry => entry.Instance.Model).ToList();
+        var measured = browser.Where(model => model.MemoryMb is not null).Sum(model => model.MemoryMb!.Value);
+        var unmeasured = browser.Count(model => model.MemoryMb is null);
+        return new BrowserMemoryUsage(loaded.Count, measured, unmeasured, budgetMb);
+    }
+
+    // A model is listed once: a second copy would use memory twice for the same answers, so it is refused.
+    private void RequireNotLoaded(BrowserModelDescriptor model)
+    {
+        if (LoadedSnapshot().Any(entry => entry.Instance.Model.Id == model.Id && entry.Instance.Model.Runtime == model.Runtime))
+        {
+            throw new BrowserModelUnavailableException($"{model.Name} is already loaded.");
         }
     }
 
@@ -499,10 +546,16 @@ public sealed class BrowserModelService(
     /// </summary>
     private async Task UnloadAllAndNotifyAsync()
     {
+        var before = LoadedSnapshot().Count;
         var (wasCurrent, failure) = await UnloadAllCoreAsync();
         if (wasCurrent)
         {
             CurrentChanged?.Invoke(this, EventArgs.Empty);
+        }
+
+        if (LoadedSnapshot().Count != before)
+        {
+            LoadedChanged?.Invoke(this, EventArgs.Empty);
         }
 
         if (failure is not null)

@@ -1,23 +1,31 @@
 @implements IDisposable
 @inject IBrowserModelService Models
 
-@* Shows the model that is current on every page, so a visitor sees which model the chat and capabilities use. Subscribes to CurrentChanged. *@
+@* Shows the models loaded on every page, and which one the chat and capabilities use. Subscribes to CurrentChanged and LoadedChanged. *@
 <div class="demo-current" role="status">
-    @if (Models.Current is { } instance)
+    @if (Models.Loaded.Count == 0)
     {
-        <span>Current model: <strong>@instance.Model.Name</strong></span>
-        <span class="bm-muted">@Models.Loaded.Count loaded</span>
+        <span class="bm-muted">No model is loaded. Load one from a page that has the model list.</span>
     }
     else
     {
-        <span class="bm-muted">No model is loaded. Load one from a page that has the model list.</span>
+        <span>Current model: <strong>@(Models.Current?.Model.Name ?? "none")</strong></span>
+        <span class="bm-muted">Loaded (@Models.Loaded.Count): @string.Join(", ", Models.Loaded.Select(loaded => loaded.Model.Name))</span>
     }
 </div>
 
 @code {
-    protected override void OnInitialized() => Models.CurrentChanged += OnCurrentChanged;
+    protected override void OnInitialized()
+    {
+        Models.CurrentChanged += OnChanged;
+        Models.LoadedChanged += OnChanged;
+    }
 
-    public void Dispose() => Models.CurrentChanged -= OnCurrentChanged;
+    public void Dispose()
+    {
+        Models.CurrentChanged -= OnChanged;
+        Models.LoadedChanged -= OnChanged;
+    }
 
-    private void OnCurrentChanged(object? sender, EventArgs e) => InvokeAsync(StateHasChanged);
+    private void OnChanged(object? sender, EventArgs e) => InvokeAsync(StateHasChanged);
 }
