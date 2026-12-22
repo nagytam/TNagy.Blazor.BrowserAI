@@ -17,9 +17,14 @@
         <p class="bm-muted">@FeatureLine(_hardware)</p>
     }
 
+    @if (_usage is { } usage)
+    {
+        <p class="bm-muted" role="status">@UsageLine(usage)</p>
+    }
+
     @if (_recommendation is { } recommendation)
     {
-        var recommendedLoaded = Models.Current?.Model.Id == recommendation.Listing.Model.Id;
+        var recommendedLoaded = IsLoaded(recommendation.Listing.Model.Id);
         <div class="bm-recommended">
             <div>
                 <strong>Recommended for this device: @recommendation.Listing.Model.Name</strong>
@@ -52,7 +57,7 @@
                 <ul class="bm-models">
                     @foreach (var listing in group)
                     {
-                        var loaded = Models.Current?.Model.Id == listing.Model.Id;
+                        var loaded = IsLoaded(listing.Model.Id);
                         var isRecommended = _recommendation?.Listing.Model.Id == listing.Model.Id;
                         <li class="bm-model">
                             <div>
@@ -69,11 +74,28 @@
                             </div>
                             <div class="bm-muted">@string.Join(", ", listing.Model.Languages)</div>
                             <div class="bm-muted">@(listing.IsRunnable ? listing.Fit?.Reason : listing.Reason)</div>
-                            <button type="button" class="bm-button"
-                                    disabled="@(!listing.IsRunnable || _busy || loaded)"
-                                    @onclick="() => LoadAsync(listing.Model.Id)">
-                                @(loaded ? "Loaded" : "Load")
-                            </button>
+                            @{ var instance = LoadedInstance(listing.Model.Id); }
+                            @if (instance is not null)
+                            {
+                                <span class="bm-state bm-ready">loaded</span>
+                                <button type="button" class="bm-button" disabled="@_busy"
+                                        @onclick="() => UnloadAsync(instance)">Unload</button>
+                            }
+                            else if (_usage is { LoadedModels: > 0 })
+                            {
+                                <button type="button" class="bm-button bm-primary"
+                                        disabled="@(!listing.IsRunnable || _busy || !FitsRemaining(listing.Model))"
+                                        @onclick="() => LoadAsync(listing.Model.Id, alongside: true)">Add alongside</button>
+                                <button type="button" class="bm-button"
+                                        disabled="@(!listing.IsRunnable || _busy)"
+                                        @onclick="() => LoadAsync(listing.Model.Id)">Load alone</button>
+                            }
+                            else
+                            {
+                                <button type="button" class="bm-button"
+                                        disabled="@(!listing.IsRunnable || _busy)"
+                                        @onclick="() => LoadAsync(listing.Model.Id)">Load</button>
+                            }
                         </li>
                     }
                 </ul>
@@ -101,6 +123,7 @@
     private BrowserEnvironment? _environment;
     private BrowserHardwareProfile? _hardware;
     private BrowserModelRecommendation? _recommendation;
+    private BrowserMemoryUsage? _usage;
     private BrowserModelLoadProgress? _progress;
     private string? _error;
     private bool _busy;
@@ -108,6 +131,7 @@
     protected override void OnInitialized()
     {
         Models.CurrentChanged += OnCurrentChanged;
+        Models.LoadedChanged += OnLoadedChanged;
         Models.Endpoints.Changed += OnEndpointsChanged;
     }
 
@@ -124,10 +148,63 @@
     public void Dispose()
     {
         Models.CurrentChanged -= OnCurrentChanged;
+        Models.LoadedChanged -= OnLoadedChanged;
         Models.Endpoints.Changed -= OnEndpointsChanged;
     }
 
     private void OnCurrentChanged(object? sender, EventArgs e) => InvokeAsync(StateHasChanged);
+
+    private void OnLoadedChanged(object? sender, EventArgs e) => InvokeAsync(async () =>
+    {
+        _usage = await Models.GetMemoryUsageAsync();
+        StateHasChanged();
+    });
+
+    private IBrowserModelInstance? LoadedInstance(string modelId) => Models.Loaded.FirstOrDefault(instance => instance.Model.Id == modelId);
+
+    private bool IsLoaded(string modelId) => LoadedInstance(modelId) is not null;
+
+    // Whether the model's declared memory fits the budget left by the loaded models. Unknown memory or budget is not blocked.
+    private bool FitsRemaining(BrowserModelDescriptor model) =>
+        _usage?.RemainingMb is not double remaining || model.MemoryMb is not double need || need <= remaining;
+
+    private async Task UnloadAsync(IBrowserModelInstance instance)
+    {
+        _busy = true;
+        _error = null;
+        try
+        {
+            await Models.UnloadAsync(instance);
+        }
+        catch (BrowserModelException exception)
+        {
+            _error = exception.Message;
+        }
+        catch (Exception exception)
+        {
+            _error = "Something went wrong while unloading the model: " + exception.Message;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private static string UsageLine(BrowserMemoryUsage usage)
+    {
+        if (usage.LoadedModels == 0)
+        {
+            return "No model is loaded.";
+        }
+
+        var measured = usage.BudgetMb is double budget
+            ? $"{usage.MeasuredMb:N0} MB of the {budget:N0} MB budget used together"
+            : $"{usage.MeasuredMb:N0} MB declared together, with no budget as the device memory is not reported";
+        var unmeasured = usage.UnmeasuredModels > 0
+            ? $"; {usage.UnmeasuredModels} not counted, as their runtime manages the memory"
+            : string.Empty;
+        return $"Loaded: {usage.LoadedModels} model(s), {measured}{unmeasured}.";
+    }
 
     private void OnEndpointsChanged(object? sender, EventArgs e) => InvokeAsync(async () =>
     {
@@ -153,6 +230,7 @@
             _environment = await Models.GetEnvironmentAsync();
             _hardware = await Models.GetHardwareAsync();
             _recommendation = await Models.GetRecommendationAsync();
+            _usage = await Models.GetMemoryUsageAsync();
         }
         catch (BrowserModelException exception)
         {
@@ -161,7 +239,8 @@
         }
     }
 
-    private async Task LoadAsync(string modelId)
+    // Loads the model alone, unloading every loaded model, or alongside them when alongside is true.
+    private async Task LoadAsync(string modelId, bool alongside = false)
     {
         _busy = true;
         _error = null;
@@ -174,7 +253,9 @@
 
         try
         {
-            var instance = await Models.LoadAsync(modelId, progress);
+            var instance = alongside
+                ? await Models.LoadAlongsideAsync(modelId, progress)
+                : await Models.LoadAsync(modelId, progress);
             await ModelLoaded.InvokeAsync(instance);
         }
         catch (Exception exception) when (exception is BrowserModelException or ArgumentException)
@@ -203,7 +284,7 @@
             ? $"{gb:0.##} GB of device memory"
             : "device memory not reported";
         var budget = environment.MemoryBudgetMb is double mb
-            ? $"{mb:N0} MB may be used by one model"
+            ? $"{mb:N0} MB may be used by the loaded models together"
             : "no memory budget, so models are tried without a memory check";
         return $"{browser}: {memory}; {budget}.";
     }

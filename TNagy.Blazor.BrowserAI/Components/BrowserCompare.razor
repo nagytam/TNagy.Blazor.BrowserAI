@@ -1,0 +1,119 @@
+@implements IDisposable
+@inject IBrowserModelService Models
+
+<section class="bm-chat" aria-labelledby="bm-compare-title">
+    <div class="bm-header">
+        <h3 id="bm-compare-title">Ask several models</h3>
+    </div>
+
+    <p class="bm-muted">
+        Sends one message to every loaded model at the same time, and shows each answer. Each answer is single-turn: it has no
+        history and no tools.
+    </p>
+
+    @if (_loaded.Count == 0)
+    {
+        <p class="bm-muted">Load at least one model to ask it.</p>
+    }
+    else
+    {
+        <form class="bm-form" @onsubmit="AskAllAsync" @onsubmit:preventDefault>
+            <textarea class="bm-input" rows="2" @bind="_draft" @bind:event="oninput"
+                      placeholder="Ask every loaded model" aria-label="Message to every loaded model" disabled="@_busy"></textarea>
+            <button type="submit" class="bm-button bm-primary"
+                    disabled="@(_busy || string.IsNullOrWhiteSpace(_draft))">Ask all (@_loaded.Count)</button>
+        </form>
+    }
+
+    @if (_busy)
+    {
+        <p class="bm-muted" aria-live="polite">Waiting for @_pending of @_asked answer(s)…</p>
+    }
+
+    @if (_answers.Count > 0)
+    {
+        <ol class="bm-log" aria-live="polite">
+            @foreach (var answer in _answers)
+            {
+                <li class="@(answer.IsError ? "bm-message bm-assistant bm-error" : "bm-message bm-assistant")">
+                    <span class="bm-role">@answer.ModelName</span>
+                    <p class="bm-text">@answer.Text</p>
+                </li>
+            }
+        </ol>
+    }
+</section>
+
+@code {
+    private readonly List<Answer> _answers = [];
+    private IReadOnlyList<IBrowserModelInstance> _loaded = [];
+    private string _draft = string.Empty;
+    private bool _busy;
+    private int _asked;
+    private int _pending;
+
+    private sealed record Answer(string ModelName, string Text, bool IsError);
+
+    protected override void OnInitialized()
+    {
+        Models.LoadedChanged += OnLoadedChanged;
+        _loaded = Models.Loaded;
+    }
+
+    public void Dispose() => Models.LoadedChanged -= OnLoadedChanged;
+
+    private void OnLoadedChanged(object? sender, EventArgs e) => InvokeAsync(() =>
+    {
+        _loaded = Models.Loaded;
+        StateHasChanged();
+    });
+
+    private async Task AskAllAsync()
+    {
+        var text = _draft.Trim();
+        // The models are read once, so the answers match the models that were loaded when the question was asked.
+        var targets = Models.Loaded.ToList();
+        if (_busy || text.Length == 0 || targets.Count == 0)
+        {
+            return;
+        }
+
+        _busy = true;
+        _draft = string.Empty;
+        _answers.Clear();
+        _asked = targets.Count;
+        _pending = targets.Count;
+        var prompt = new PromptMessage[] { new("user", text) };
+        try
+        {
+            // Each model runs in its own slot, so the answers come in at the speed of each model.
+            await Task.WhenAll(targets.Select(instance => AskOneAsync(instance, prompt)));
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task AskOneAsync(IBrowserModelInstance instance, IReadOnlyList<PromptMessage> prompt)
+    {
+        var name = instance.Model.Name;
+        Answer answer;
+        try
+        {
+            answer = new Answer(name, await instance.GenerateAsync(prompt, new GenerationOptions()), false);
+        }
+        catch (BrowserModelException exception)
+        {
+            answer = new Answer(name, exception.Message, true);
+        }
+        catch (Exception exception)
+        {
+            answer = new Answer(name, "Something went wrong while the model answered: " + exception.Message, true);
+        }
+
+        _answers.Add(answer);
+        _pending--;
+        StateHasChanged();
+    }
+}

@@ -8,6 +8,19 @@
         <button type="button" class="bm-button" @onclick="Clear" disabled="@(_session is null || _busy)">Clear</button>
     </div>
 
+    @if (Models.Loaded.Count > 1)
+    {
+        <label class="bm-muted">
+            Talk to
+            <select class="bm-input" @onchange="OnPick" disabled="@_busy" aria-label="The loaded model the chat talks to">
+                @foreach (var loaded in Models.Loaded)
+                {
+                    <option value="@loaded.Model.Id" selected="@ReferenceEquals(loaded, _instance)">@loaded.Model.Name</option>
+                }
+            </select>
+        </label>
+    }
+
     @if (_session is null)
     {
         <p class="bm-muted">Load a model to start chatting. Changing the model starts a new conversation.</p>
@@ -70,6 +83,8 @@
     /// <summary>The tools to offer. Null uses <see cref="BrowserModelOptions.Tools"/>.</summary>
     [Parameter] public IReadOnlyList<IBrowserTool>? Tools { get; set; }
 
+    // The model the visitor picked in the chooser. Null means the chat follows the current model.
+    private IBrowserModelInstance? _chosen;
     private IBrowserModelInstance? _instance;
     private BrowserChatSession? _session;
     private CancellationTokenSource? _cancel;
@@ -80,20 +95,45 @@
     protected override void OnInitialized()
     {
         Models.CurrentChanged += OnCurrentChanged;
-        Attach(Models.Current);
+        Models.LoadedChanged += OnLoadedChanged;
+        Attach(Target());
     }
 
     public void Dispose()
     {
         Models.CurrentChanged -= OnCurrentChanged;
+        Models.LoadedChanged -= OnLoadedChanged;
         _cancel?.Cancel();
     }
 
     private void OnCurrentChanged(object? sender, EventArgs e) => InvokeAsync(() =>
     {
-        Attach(Models.Current);
+        // A new current model is followed, so the visitor's pick is dropped.
+        _chosen = null;
+        Attach(Target());
         StateHasChanged();
     });
+
+    private void OnLoadedChanged(object? sender, EventArgs e) => InvokeAsync(() =>
+    {
+        if (_chosen is not null && !Models.Loaded.Any(loaded => ReferenceEquals(loaded, _chosen)))
+        {
+            _chosen = null;
+        }
+
+        Attach(Target());
+        StateHasChanged();
+    });
+
+    // The model the chat talks to: the visitor's pick, else the current model, else the first loaded model.
+    private IBrowserModelInstance? Target() => _chosen ?? Models.Current ?? Models.Loaded.FirstOrDefault();
+
+    private void OnPick(ChangeEventArgs args)
+    {
+        var id = args.Value?.ToString();
+        _chosen = Models.Loaded.FirstOrDefault(loaded => loaded.Model.Id == id);
+        Attach(Target());
+    }
 
     private void Attach(IBrowserModelInstance? instance)
     {

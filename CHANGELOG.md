@@ -5,6 +5,20 @@ All notable changes to this project are documented here. The format follows
 
 ## Unreleased
 
+### Added
+
+- Several models run at the same time. `LoadAlongsideAsync` keeps the models already loaded, from any runtime or endpoint.
+  `GetMemoryUsageAsync()` sums the declared memory of the loaded models against the budget, and reports how many models are
+  not counted. `LoadedChanged` is raised whenever the loaded set changes.
+- The picker has "Add alongside", "Load alone" and "Unload" per model, and a line with the memory in use.
+- The chat has a chooser for the loaded models. The current model stays the default.
+- `BrowserCompare` (the "Ask several models" section) sends one message to every loaded model at once and shows each answer.
+
+### Changed
+
+- Loading a model alongside others is refused when it is already loaded. Before, a second copy was loaded and used memory twice.
+- The memory budget applies to all loaded models together. Before, the picker described it as the budget for one model.
+
 ### Fixed
 
 - A model the browser fails to unload stays tracked by `BrowserModelService`, so its memory is not forgotten. Before, it was

@@ -5,6 +5,7 @@ namespace TNagy.Blazor.BrowserAI.Runtime;
 /// <summary>
 /// Decides whether a model fits the memory this browser may use. The browser reports only its total device memory, so the
 /// budget is a fraction of that total (<see cref="BrowserModelOptions.MemoryBudgetFraction"/>), not the memory free now.
+/// The budget is shared: the models loaded together must fit it together (see <c>BrowserModelService</c>).
 /// </summary>
 public static class BrowserMemoryPolicy
 {

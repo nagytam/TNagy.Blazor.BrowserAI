@@ -195,6 +195,30 @@ The controls are optional. Any component or service can inject `IBrowserModelSer
 Chrome's built-in model downloads only from a user gesture, so for Gemini Nano call `LoadAsync` from a button press. Prerendering
 runs before the browser exists, so start the work in `OnAfterRenderAsync(firstRender: true)`, as above.
 
+## Several models at once
+
+`LoadAsync` replaces every loaded model. To keep the others, use `LoadAlongsideAsync`: each model gets its own slot and
+runs on its own, from any runtime (WebLLM, Transformers.js, Gemini Nano, wllama, and endpoint models). Use `Loaded` for the
+list, `UnloadAsync(instance)` for one model, and `LoadedChanged` to refresh a view.
+
+```csharp
+var fast = await Models.LoadAsync("Llama-3.2-1B-Instruct-q4f32_1-MLC");
+var other = await Models.LoadAlongsideAsync("gemini-nano");
+
+// Both answer at once; each instance keeps its own slot.
+var answers = await Task.WhenAll(Models.Loaded.Select(m => m.GenerateAsync(prompt, new GenerationOptions())));
+```
+
+Memory is summed over the loaded models. `GetMemoryUsageAsync()` returns the total of their declared `MemoryMb`, the budget
+(`MemoryBudgetFraction` of the device memory) and what is left. The total excludes:
+
+- endpoint models, which run on a remote server;
+- browser models that declare no memory, such as Gemini Nano; these are counted in `UnmeasuredModels`, so the total is a
+  lower bound when one is loaded.
+
+A model that is already loaded is refused. When the device memory is not reported, there is no budget, and the models are
+loaded without a memory check.
+
 ## Notes
 
 - Services are scoped: in Blazor Server each circuit has its own loaded model.

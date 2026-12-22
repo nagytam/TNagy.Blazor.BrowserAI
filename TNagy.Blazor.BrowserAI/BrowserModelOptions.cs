@@ -20,8 +20,8 @@ public sealed class BrowserModelOptions
     public Dictionary<string, bool> RuntimeEnabled { get; } = new(StringComparer.Ordinal);
 
     /// <summary>
-    /// The share of the browser's device memory that one model may use. The rest is left for the page, the browser and the
-    /// system. Must be above 0 and at most 1.
+    /// The share of the browser's device memory that the loaded models may use together. The rest is left for the page, the
+    /// browser and the system. Must be above 0 and at most 1.
     /// </summary>
     public double MemoryBudgetFraction { get; set; } = 0.5;
 
