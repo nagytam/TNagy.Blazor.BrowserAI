@@ -20,6 +20,10 @@ public static partial class ToolCallProtocol
     [GeneratedRegex(@"<tool_call>(.*?)</tool_call>", RegexOptions.Singleline)]
     private static partial Regex ToolCallBlock();
 
+    // Any opening or closing tool_result tag in a tool's output, in any letter case.
+    [GeneratedRegex(@"<(?=/?tool_result)", RegexOptions.IgnoreCase)]
+    private static partial Regex ToolResultTag();
+
     public static ParsedReply Parse(string reply)
     {
         var blocks = ToolCallBlock().Matches(reply);
@@ -37,9 +41,11 @@ public static partial class ToolCallProtocol
         "<tool_call>{\"name\":" + JsonSerializer.Serialize(name) + ",\"arguments\":" + argumentsJson + "}</tool_call>";
 
     // The name is the model's own text when the call named no known tool, so it is escaped before it goes into the attribute.
+    // The result is a tool's output, which can contain anything, including a tool_result tag that would close the block early.
+    // Those tags are escaped; the rest of the text is left as it is, so the model reads the output unchanged.
     public static string FormatResult(ToolInvocation invocation) =>
         "<tool_result name=\"" + SecurityElement.Escape(invocation.Name) + "\"" + (invocation.IsError ? " error=\"true\"" : string.Empty) + ">\n"
-        + invocation.Result + "\n</tool_result>";
+        + ToolResultTag().Replace(invocation.Result, "&lt;") + "\n</tool_result>";
 
     /// <summary>The system-prompt text that teaches the model the protocol and lists the tools.</summary>
     public static string Instructions(IEnumerable<IBrowserTool> tools)

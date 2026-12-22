@@ -15,9 +15,15 @@ public static class BrowserModelServiceCollectionExtensions
     {
         var options = new BrowserModelOptions();
         configure?.Invoke(options);
-        if (options.MemoryBudgetFraction is <= 0 or > 1)
+        // Written as "is valid" rather than "is not invalid", so NaN is refused too: every comparison with NaN is false.
+        if (!(options.MemoryBudgetFraction > 0 && options.MemoryBudgetFraction <= 1))
         {
             throw new ArgumentOutOfRangeException(nameof(configure), options.MemoryBudgetFraction, "MemoryBudgetFraction must be above 0 and at most 1.");
+        }
+
+        if (options.AssumedDeviceMemoryGb is double assumed && !(assumed > 0 && double.IsFinite(assumed)))
+        {
+            throw new ArgumentOutOfRangeException(nameof(configure), assumed, "AssumedDeviceMemoryGb must be a positive number of GB, or null.");
         }
 
         services.TryAddSingleton(options);

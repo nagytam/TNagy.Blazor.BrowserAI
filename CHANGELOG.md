@@ -15,14 +15,28 @@ All notable changes to this project are documented here. The format follows
 - `OpenAiEndpointRegistry.RefreshAsync` raises `Changed`, so the pickers show the refreshed model lists.
 - An endpoint address with a user name or password is refused, so the password is not kept in the endpoint list.
 - The tool name in a `<tool_result>` attribute is escaped. A name from the model could otherwise break the block.
+- wllama models failed to load: the worker imported `https://esm.run/@wllama/wllama@3.6.1`, which is 404 on esm.run, and an
+  `esm/wasm-from-cdn.js` file the package does not ship. The worker now imports `esm/index.js` from esm.run and loads the
+  WebAssembly file from `cdn.jsdelivr.net`, both at the same pinned version. Hosts with a strict CSP must allow that host.
+  Verified in Chrome: the model loads and answers.
+- A `tool_result` tag in a tool's output is escaped, so the output cannot close its block early or open a fake one. The rest
+  of the output is unchanged.
+- `BrowserModelInstance` releases its cancel registration before it lets the next generation start. Before, a cancel that
+  arrived in that gap could interrupt the following caller's answer.
+- An endpoint base URL with a query string or a fragment is refused. `/models` and `/chat/completions` are appended to the
+  address, so a `?key=...` would have ended up in the wrong place.
+- `AddBrowserModels` refuses a `MemoryBudgetFraction` of NaN, which the old range check let through, and refuses a
+  non-positive or non-finite `AssumedDeviceMemoryGb`.
+- The WebNN device search runs once per page. Before, every probe opened up to three WebNN contexts.
 - `BrowserChatSession` copies its tool list, so a later change to the caller's list cannot make the tool index and the
   instructions disagree. A negative `maxToolSteps` is refused.
 
 ### Changed
 
-- Shared test fakes (`Fakes.cs`) replace the per-file fakes. The suite grows from 76 to 113 tests, covering the chat loop,
-  the service's load and unload failures, and the endpoint registry.
+- Shared test fakes (`Fakes.cs`) replace the per-file fakes. The suite grows from 76 to 123 tests, covering the chat loop,
+  the service's load and unload failures, the endpoint registry, and the options guards.
 - `OpenAiModelInstance` moved to its own file.
+- `OpenAiEndpointRegistry.RefreshAsync` lists the endpoints side by side, so one slow endpoint does not delay the others.
 
 ## [0.0.0.N]  (N = CI build number)
 

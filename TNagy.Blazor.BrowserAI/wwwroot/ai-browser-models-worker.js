@@ -6,8 +6,9 @@ const webLlmUrl = "https://esm.run/@mlc-ai/web-llm@0.2.89";
 // Every CDN module is pinned to an exact version, and the versions are the ones listed in THIRD-PARTY-NOTICES.md.
 const transformersUrl = "https://esm.run/@huggingface/transformers@4.3.2";
 const liteRtUrl = "https://esm.run/@litert-lm/core@0.21.0";
-const wllamaUrl = "https://esm.run/@wllama/wllama@3.6.1";
-const wllamaWasmUrl = "https://esm.run/@wllama/wllama@3.6.1/esm/wasm-from-cdn.js";
+// wllama 3.6.1 has no package-root entry, and its wasm file is not served by esm.run, so both come from their own paths.
+const wllamaUrl = "https://esm.run/@wllama/wllama@3.6.1/esm/index.js";
+const wllamaWasmUrl = "https://cdn.jsdelivr.net/npm/@wllama/wllama@3.6.1/esm/wasm/wllama.wasm";
 let webLlm = null;
 let transformers = null;
 let liteRt = null;
@@ -157,8 +158,7 @@ const loaders = {
     wllama: async (modelId, progress) => {
         progress(0, "Loading the wllama engine");
         const wllamaModule = await import(wllamaUrl);
-        const { default: wasmPaths } = await import(wllamaWasmUrl);
-        wllama = new wllamaModule.Wllama(wasmPaths);
+        wllama = new wllamaModule.Wllama({ default: wllamaWasmUrl, "single-thread/wllama.wasm": wllamaWasmUrl });
         await wllama.loadModelFromUrl(modelId, {
             progressCallback: ({ loaded, total }) => progress(total ? loaded / total : 0, "Downloading the model"),
         });
