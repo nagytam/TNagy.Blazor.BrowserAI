@@ -38,13 +38,13 @@ public static class BrowserMemoryPolicy
                 true,
                 need,
                 null,
-                $"This browser does not report its memory, so {model.Name} (about {need:0} MB) is not checked against a budget. It is tried, and the browser reports if it cannot run.");
+                FormattableString.Invariant($"This browser does not report its memory, so {model.Name} (about {need:0} MB) is not checked against a budget. It is tried, and the browser reports if it cannot run."));
         }
 
         var budget = gb.Value * MbPerGb * options.MemoryBudgetFraction;
         return need <= budget
-            ? new MemoryFit(true, need, budget, $"Needs about {need:0} MB; this browser may use {budget:0} MB of its {gb.Value:0.##} GB.")
-            : new MemoryFit(false, need, budget, $"Needs about {need:0} MB, but this browser may use only {budget:0} MB of its {gb.Value:0.##} GB of memory.");
+            ? new MemoryFit(true, need, budget, FormattableString.Invariant($"Needs about {need:0} MB; this browser may use {budget:0} MB of its {gb.Value:0.##} GB."))
+            : new MemoryFit(false, need, budget, FormattableString.Invariant($"Needs about {need:0} MB, but this browser may use only {budget:0} MB of its {gb.Value:0.##} GB of memory."));
     }
 
     private static double? DeviceMemoryGb(MemoryProbe? memory, BrowserModelOptions options) =>

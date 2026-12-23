@@ -61,7 +61,7 @@ public static class BrowserModelSelector
     {
         var model = listing.Model;
         var rank = (double)(model.Score ?? 0);
-        var reasons = new List<string> { model.Score is double score ? $"{(model.ScoreIsBenchmarked ? "benchmarked" : "estimated")} score {score:0.##}" : "not scored" };
+        var reasons = new List<string> { model.Score is double score ? FormattableString.Invariant($"{(model.ScoreIsBenchmarked ? "benchmarked" : "estimated")} score {score:0.##}") : "not scored" };
 
         var (accelerated, device) = Acceleration(model.Runtime, hardware);
         if (accelerated)

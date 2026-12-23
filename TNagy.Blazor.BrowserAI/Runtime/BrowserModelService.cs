@@ -347,7 +347,7 @@ public sealed class BrowserModelService(
         if (together > budget)
         {
             throw new BrowserModelUnavailableException(
-                $"With the {usage.LoadedModels} model(s) already loaded, {model.Name} would need {together:N0} MB, and the browser may use {budget:N0} MB for models together.");
+                FormattableString.Invariant($"With the {usage.LoadedModels} model(s) already loaded, {model.Name} would need {together:N0} MB, and the browser may use {budget:N0} MB for models together."));
         }
     }
 
@@ -462,9 +462,9 @@ public sealed class BrowserModelService(
     // An endpoint model needs no browser load, so it takes no slot.
     private IBrowserModelInstance AddEndpointModel(BrowserModelListing listing, IProgress<BrowserModelLoadProgress>? progress)
     {
-        var endpointId = listing.Runtime.RuntimeId[(OpenAiRuntimes.Id.Length + 1)..];
+        // The endpoint's runtime id is "openai:<endpoint id>" (see EndpointListings). It is matched whole, never sliced.
         // The endpoint may have been removed after the listing was made; that is a model that cannot run now, not a bug.
-        var state = endpoints.Endpoints.FirstOrDefault(candidate => candidate.Endpoint.Id == endpointId)
+        var state = endpoints.Endpoints.FirstOrDefault(candidate => EndpointRuntimeId(candidate.Endpoint) == listing.Runtime.RuntimeId)
             ?? throw new BrowserModelUnavailableException($"The endpoint of {listing.Model.Name} was removed. Refresh the list and choose again.");
         var modelId = listing.Model.Name;
 
@@ -476,7 +476,7 @@ public sealed class BrowserModelService(
             BrowserModelCapabilities.Resolve(listing.Model, facts),
             http,
             state.Endpoint.BaseUrl,
-            endpoints.ApiKeyOf(endpointId) ?? string.Empty,
+            endpoints.ApiKeyOf(state.Endpoint.Id) ?? string.Empty,
             modelId);
         Track(new LoadedModel(instance, null));
         return instance;
@@ -517,7 +517,7 @@ public sealed class BrowserModelService(
     {
         foreach (var state in endpoints.Endpoints)
         {
-            var runtimeId = OpenAiRuntimes.Id + ":" + state.Endpoint.Id;
+            var runtimeId = EndpointRuntimeId(state.Endpoint);
             var status = Configured(state.Error is null
                 ? new BrowserRuntimeStatus(runtimeId, "OpenAI-compatible: " + state.Endpoint.Name, BrowserRuntimeState.Available, $"{state.ModelIds.Count} models listed from {state.Endpoint.BaseUrl}.")
                 : new BrowserRuntimeStatus(runtimeId, "OpenAI-compatible: " + state.Endpoint.Name, BrowserRuntimeState.Unavailable, state.Error));
@@ -604,6 +604,8 @@ public sealed class BrowserModelService(
             return (currentReleased, first);
         }
     }
+
+    private static string EndpointRuntimeId(OpenAiEndpoint endpoint) => OpenAiRuntimes.Id + ":" + endpoint.Id;
 
     private static BrowserRuntimeStatus MissingRuntime(string runtimeId) =>
         new(runtimeId, runtimeId, BrowserRuntimeState.Unavailable, "No runtime provider is registered for this runtime.");

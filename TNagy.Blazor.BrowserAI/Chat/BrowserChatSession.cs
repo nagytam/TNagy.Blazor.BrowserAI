@@ -17,8 +17,8 @@ public sealed class BrowserChatSession(IBrowserModelInstance model, IReadOnlyLis
     private readonly SemaphoreSlim _sendGate = new(1, 1);
     private readonly List<ChatMessage> _messages = [];
     // A copy of the caller's list: the index and the instructions must describe the same tools, even if the caller's list changes later.
-    private readonly IReadOnlyList<IBrowserTool> _tools = ValidateTools(tools).ToList();
-    private readonly Dictionary<string, IBrowserTool> _toolsByName = BuildToolIndex(ValidateTools(tools));
+    private readonly IReadOnlyList<IBrowserTool> _tools = CopyTools(tools);
+    private readonly Dictionary<string, IBrowserTool> _toolsByName = BuildToolIndex(CopyTools(tools));
     private readonly int _maxToolSteps = maxToolSteps >= 0
         ? maxToolSteps
         : throw new ArgumentOutOfRangeException(nameof(maxToolSteps), maxToolSteps, "The number of tool rounds cannot be negative.");
@@ -111,8 +111,8 @@ public sealed class BrowserChatSession(IBrowserModelInstance model, IReadOnlyLis
         }
     }
 
-    private static IReadOnlyList<IBrowserTool> ValidateTools(IReadOnlyList<IBrowserTool> tools) =>
-        tools ?? throw new ArgumentNullException(nameof(tools));
+    private static IReadOnlyList<IBrowserTool> CopyTools(IReadOnlyList<IBrowserTool> tools) =>
+        (tools ?? throw new ArgumentNullException(nameof(tools))).ToList();
 
     private static Dictionary<string, IBrowserTool> BuildToolIndex(IReadOnlyList<IBrowserTool> tools)
     {
