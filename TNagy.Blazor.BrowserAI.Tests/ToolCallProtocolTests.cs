@@ -65,6 +65,15 @@ public class ToolCallProtocolTests
     }
 
     [TestMethod]
+    public void Parse_EmptyName_ReportsAnError()
+    {
+        var call = ToolCallProtocol.Parse("<tool_call>{\"name\":\"  \",\"arguments\":{}}</tool_call>").Calls.Single();
+
+        Assert.IsNull(call.Name);
+        Assert.AreEqual("The tool call has no \"name\" string.", call.Error);
+    }
+
+    [TestMethod]
     public void Parse_InvalidJson_ReportsAnError()
     {
         var call = ToolCallProtocol.Parse("<tool_call>{name: current_time}</tool_call>").Calls.Single();

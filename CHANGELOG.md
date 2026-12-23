@@ -44,13 +44,9 @@ All notable changes to this project are documented here. The format follows
 - The WebNN device search runs once per page. Before, every probe opened up to three WebNN contexts.
 - `BrowserChatSession` copies its tool list, so a later change to the caller's list cannot make the tool index and the
   instructions disagree. A negative `maxToolSteps` is refused.
-
-### Changed
-
-- Shared test fakes (`Fakes.cs`) replace the per-file fakes. The suite grows from 76 to 123 tests, covering the chat loop,
-  the service's load and unload failures, the endpoint registry, and the options guards.
-- `OpenAiModelInstance` moved to its own file.
-- `OpenAiEndpointRegistry.RefreshAsync` lists the endpoints side by side, so one slow endpoint does not delay the others.
+- The NuGet build wrote English messages with the current culture, so numbers changed with the machine's settings (`5'000`). They use the invariant culture now.
+- An endpoint model's runtime is matched whole, not sliced from its id.
+- A tool call with an empty name is refused as a call with no name.
 
 ## [0.0.0.N]  (N = CI build number)
 

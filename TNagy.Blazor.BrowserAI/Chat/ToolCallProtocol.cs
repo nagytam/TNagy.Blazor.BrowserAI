@@ -72,14 +72,17 @@ public static partial class ToolCallProtocol
             var root = document.RootElement;
             if (root.ValueKind != JsonValueKind.Object
                 || !root.TryGetProperty("name", out var name)
-                || name.ValueKind != JsonValueKind.String)
+                || name.ValueKind != JsonValueKind.String
+                || string.IsNullOrWhiteSpace(name.GetString()))
             {
                 return new ParsedToolCall(null, "{}", "The tool call has no \"name\" string.");
             }
 
+            // An empty name is refused here, so it is never looked up as a tool or shown as the name of one.
+            var toolName = name.GetString();
             if (!root.TryGetProperty("arguments", out var arguments))
             {
-                return new ParsedToolCall(name.GetString(), "{}", null);
+                return new ParsedToolCall(toolName, "{}", null);
             }
 
             if (arguments.ValueKind != JsonValueKind.Object)
@@ -87,7 +90,7 @@ public static partial class ToolCallProtocol
                 return new ParsedToolCall(null, "{}", "The tool call's \"arguments\" must be an object.");
             }
 
-            return new ParsedToolCall(name.GetString(), arguments.GetRawText(), null);
+            return new ParsedToolCall(toolName, arguments.GetRawText(), null);
         }
         catch (JsonException exception)
         {
