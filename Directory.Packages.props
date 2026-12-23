@@ -2,6 +2,8 @@
 
   <!-- Central package management: every package version is set here, and the projects reference packages without a version. -->
   <PropertyGroup>
+    <!-- The TNagy.AIRuntime version that carries the published model results (Data/published-results.json). -->
+    <TNagyAIRuntimeVersion>0.0.0.27</TNagyAIRuntimeVersion>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <CentralPackageTransitivePinningEnabled>false</CentralPackageTransitivePinningEnabled>
   </PropertyGroup>
@@ -9,6 +11,8 @@
   <ItemGroup>
     <!-- Library -->
     <PackageVersion Include="Microsoft.AspNetCore.Components.Web" Version="11.0.1" />
+    <!-- The published model results and the benchmark data live in this package. -->
+    <PackageVersion Include="TNagy.AIRuntime" Version="$(TNagyAIRuntimeVersion)" />
 
     <!-- Tests -->
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />

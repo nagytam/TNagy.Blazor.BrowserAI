@@ -1,3 +1,4 @@
+using TNagy.AIRuntime.Benchmarks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using TNagy.Blazor.BrowserAI.Models;
 using TNagy.Blazor.BrowserAI.Providers;
@@ -104,5 +105,22 @@ public class BrowserModelCatalogTests
     public void Default_DeclaresNoVisionOrAudio_BecauseTheChatSendsTextOnly()
     {
         Assert.IsTrue(BrowserModelCatalog.Default.All(model => !model.Vision && !model.Audio));
+    }
+
+    [TestMethod]
+    public void Default_BenchmarkResultsComeFromTheAIRuntimePackage()
+    {
+        var published = PublishedResultCatalog.Load();
+
+        var withResults = BrowserModelCatalog.Default.Where(model => model.Benchmarks is not null).ToList();
+
+        Assert.AreEqual(published.Models.Count, withResults.Count);
+        Assert.AreEqual(672, withResults.Sum(model => model.Benchmarks!.Results.Count));
+        foreach (var model in withResults)
+        {
+            var expected = published.For(model.Id);
+            Assert.IsNotNull(expected, $"{model.Id} has benchmarks but none in the package.");
+            Assert.AreEqual(expected.Source, model.Benchmarks!.Source);
+        }
     }
 }

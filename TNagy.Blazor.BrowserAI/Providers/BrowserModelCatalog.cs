@@ -1,3 +1,4 @@
+using TNagy.AIRuntime.Benchmarks;
 using TNagy.Blazor.BrowserAI.Models;
 
 namespace TNagy.Blazor.BrowserAI.Providers;
@@ -11,7 +12,9 @@ namespace TNagy.Blazor.BrowserAI.Providers;
 /// </summary>
 public static class BrowserModelCatalog
 {
-    public static IReadOnlyList<BrowserModelDescriptor> Default { get; } =
+    private static readonly PublishedResultCatalog Published = PublishedResultCatalog.Load();
+
+    private static IReadOnlyList<BrowserModelDescriptor> Curated { get; } =
     [
         new(
             Id: "gemini-nano",
@@ -47,17 +50,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 14.44,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for meta-llama/Llama-3.2-1B-Instruct (base checkpoint). This q4f32_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row meta-llama/Llama-3.2-1B-Instruct, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 56.98, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 8.74, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 7.02, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 3.36, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 2.97, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 7.58, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for meta-llama/Llama-3.2-1B-Instruct (base checkpoint). This q4f32_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "Llama-3.2-1B-Instruct-q4f16_1-MLC",
@@ -76,20 +69,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 14.44,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for meta-llama/Llama-3.2-1B-Instruct (base checkpoint). This q4f16_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Llama-3.2-1B-Instruct model card, Benchmarks (English text), Llama 3.2 1B bf16 column; the page is gated, and NVIDIA's NIM reference reproduces the same MMLU and IFEval values",
-                [
-                    new BenchmarkResult("MMLU", 49.3, "macro-average accuracy", "5-shot"),
-                    new BenchmarkResult("IFEval", 59.5, "average of prompt and instruction accuracy, loose and strict", "0-shot"),
-                    new BenchmarkResult("GSM8K", 44.4, "exact match, majority vote", "8-shot, CoT"),
-                    new BenchmarkResult("MATH", 30.6, "final exact match", "0-shot, CoT"),
-                    new BenchmarkResult("ARC-Challenge", 59.4, "accuracy", "0-shot"),
-                    new BenchmarkResult("GPQA", 27.2, "accuracy", "0-shot"),
-                    new BenchmarkResult("HellaSwag", 41.2, "accuracy", "0-shot"),
-                    new BenchmarkResult("BFCL V2", 25.7, "accuracy", "0-shot"),
-                    new BenchmarkResult("MGSM", 24.5, "exact match", "0-shot, CoT"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for meta-llama/Llama-3.2-1B-Instruct (base checkpoint). This q4f16_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "Llama-3.2-1B-Instruct-q0f32-MLC",
@@ -108,17 +88,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 14.44,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for meta-llama/Llama-3.2-1B-Instruct (base checkpoint). This q0f32 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row meta-llama/Llama-3.2-1B-Instruct, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 56.98, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 8.74, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 7.02, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 3.36, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 2.97, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 7.58, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for meta-llama/Llama-3.2-1B-Instruct (base checkpoint). This q0f32 build is quantized and was not measured itself."
         ),
         new(
             Id: "Llama-3.2-1B-Instruct-q0f16-MLC",
@@ -137,17 +107,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 14.44,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for meta-llama/Llama-3.2-1B-Instruct (base checkpoint). This q0f16 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row meta-llama/Llama-3.2-1B-Instruct, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 56.98, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 8.74, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 7.02, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 3.36, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 2.97, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 7.58, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for meta-llama/Llama-3.2-1B-Instruct (base checkpoint). This q0f16 build is quantized and was not measured itself."
         ),
         new(
             Id: "Llama-3.2-3B-Instruct-q4f32_1-MLC",
@@ -166,17 +126,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 24.20,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for meta-llama/Llama-3.2-3B-Instruct (base checkpoint). This q4f32_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row meta-llama/Llama-3.2-3B-Instruct, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 73.93, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 24.06, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 17.67, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 3.80, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 1.37, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 24.39, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for meta-llama/Llama-3.2-3B-Instruct (base checkpoint). This q4f32_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "Llama-3.2-3B-Instruct-q4f16_1-MLC",
@@ -195,17 +145,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 24.20,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for meta-llama/Llama-3.2-3B-Instruct (base checkpoint). This q4f16_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row meta-llama/Llama-3.2-3B-Instruct, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 73.93, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 24.06, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 17.67, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 3.80, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 1.37, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 24.39, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for meta-llama/Llama-3.2-3B-Instruct (base checkpoint). This q4f16_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "Llama-3.1-8B-Instruct-q4f32_1-MLC-1k",
@@ -224,17 +164,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 23.76,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for meta-llama/Llama-3.1-8B-Instruct (base checkpoint). This q4f32_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row meta-llama/Llama-3.1-8B-Instruct, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 49.22, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 29.38, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 15.56, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 8.72, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 8.61, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 31.09, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for meta-llama/Llama-3.1-8B-Instruct (base checkpoint). This q4f32_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "Llama-3.1-8B-Instruct-q4f16_1-MLC-1k",
@@ -253,17 +183,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 23.76,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for meta-llama/Llama-3.1-8B-Instruct (base checkpoint). This q4f16_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row meta-llama/Llama-3.1-8B-Instruct, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 49.22, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 29.38, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 15.56, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 8.72, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 8.61, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 31.09, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for meta-llama/Llama-3.1-8B-Instruct (base checkpoint). This q4f16_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "Llama-3.1-8B-Instruct-q4f32_1-MLC",
@@ -282,17 +202,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 23.76,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for meta-llama/Llama-3.1-8B-Instruct (base checkpoint). This q4f32_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row meta-llama/Llama-3.1-8B-Instruct, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 49.22, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 29.38, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 15.56, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 8.72, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 8.61, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 31.09, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for meta-llama/Llama-3.1-8B-Instruct (base checkpoint). This q4f32_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "Llama-3.1-8B-Instruct-q4f16_1-MLC",
@@ -311,17 +221,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 23.76,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for meta-llama/Llama-3.1-8B-Instruct (base checkpoint). This q4f16_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row meta-llama/Llama-3.1-8B-Instruct, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 49.22, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 29.38, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 15.56, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 8.72, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 8.61, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 31.09, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for meta-llama/Llama-3.1-8B-Instruct (base checkpoint). This q4f16_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "DeepSeek-R1-Distill-Qwen-7B-q4f16_1-MLC",
@@ -339,17 +239,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Reasoning,
             Score: 14.99,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for deepseek-ai/DeepSeek-R1-Distill-Qwen-7B (base checkpoint). This q4f16_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row deepseek-ai/DeepSeek-R1-Distill-Qwen-7B, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 40.38, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 7.88, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 19.56, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 3.91, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 3.55, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 14.68, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for deepseek-ai/DeepSeek-R1-Distill-Qwen-7B (base checkpoint). This q4f16_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "DeepSeek-R1-Distill-Qwen-7B-q4f32_1-MLC",
@@ -367,17 +257,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Reasoning,
             Score: 14.99,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for deepseek-ai/DeepSeek-R1-Distill-Qwen-7B (base checkpoint). This q4f32_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row deepseek-ai/DeepSeek-R1-Distill-Qwen-7B, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 40.38, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 7.88, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 19.56, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 3.91, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 3.55, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 14.68, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for deepseek-ai/DeepSeek-R1-Distill-Qwen-7B (base checkpoint). This q4f32_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "DeepSeek-R1-Distill-Llama-8B-q4f32_1-MLC",
@@ -396,17 +276,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Reasoning,
             Score: 13.06,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for deepseek-ai/DeepSeek-R1-Distill-Llama-8B (base checkpoint). This q4f32_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row deepseek-ai/DeepSeek-R1-Distill-Llama-8B, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 37.82, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 5.33, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 21.98, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 0.67, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 0.46, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 12.10, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for deepseek-ai/DeepSeek-R1-Distill-Llama-8B (base checkpoint). This q4f32_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "DeepSeek-R1-Distill-Llama-8B-q4f16_1-MLC",
@@ -425,17 +295,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Reasoning,
             Score: 13.06,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for deepseek-ai/DeepSeek-R1-Distill-Llama-8B (base checkpoint). This q4f16_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row deepseek-ai/DeepSeek-R1-Distill-Llama-8B, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 37.82, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 5.33, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 21.98, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 0.67, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 0.46, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 12.10, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for deepseek-ai/DeepSeek-R1-Distill-Llama-8B (base checkpoint). This q4f16_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "Hermes-2-Theta-Llama-3-8B-q4f16_1-MLC",
@@ -454,17 +314,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 24.79,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for NousResearch/Hermes-2-Theta-Llama-3-8B (base checkpoint). This q4f16_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row NousResearch/Hermes-2-Theta-Llama-3-8B, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 65.18, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 32.05, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 9.67, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 7.16, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 8.36, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 26.32, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for NousResearch/Hermes-2-Theta-Llama-3-8B (base checkpoint). This q4f16_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "Hermes-2-Theta-Llama-3-8B-q4f32_1-MLC",
@@ -483,17 +333,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 24.79,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for NousResearch/Hermes-2-Theta-Llama-3-8B (base checkpoint). This q4f32_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row NousResearch/Hermes-2-Theta-Llama-3-8B, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 65.18, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 32.05, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 9.67, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 7.16, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 8.36, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 26.32, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for NousResearch/Hermes-2-Theta-Llama-3-8B (base checkpoint). This q4f32_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "Hermes-2-Pro-Llama-3-8B-q4f16_1-MLC",
@@ -512,17 +352,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 22.07,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for NousResearch/Hermes-2-Pro-Llama-3-8B (base checkpoint). This q4f16_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row NousResearch/Hermes-2-Pro-Llama-3-8B, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 53.62, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 30.67, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 8.38, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 5.70, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 11.25, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 22.80, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for NousResearch/Hermes-2-Pro-Llama-3-8B (base checkpoint). This q4f16_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "Hermes-2-Pro-Llama-3-8B-q4f32_1-MLC",
@@ -541,17 +371,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 22.07,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for NousResearch/Hermes-2-Pro-Llama-3-8B (base checkpoint). This q4f32_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row NousResearch/Hermes-2-Pro-Llama-3-8B, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 53.62, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 30.67, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 8.38, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 5.70, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 11.25, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 22.80, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for NousResearch/Hermes-2-Pro-Llama-3-8B (base checkpoint). This q4f32_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "Hermes-3-Llama-3.2-3B-q4f32_1-MLC",
@@ -570,17 +390,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 15.24,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for NousResearch/Hermes-3-Llama-3.2-3B (base checkpoint). This q4f32_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row NousResearch/Hermes-3-Llama-3.2-3B, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 38.25, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 20.19, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 3.93, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 3.36, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 8.58, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 17.16, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for NousResearch/Hermes-3-Llama-3.2-3B (base checkpoint). This q4f32_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "Hermes-3-Llama-3.2-3B-q4f16_1-MLC",
@@ -599,17 +409,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 15.24,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for NousResearch/Hermes-3-Llama-3.2-3B (base checkpoint). This q4f16_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row NousResearch/Hermes-3-Llama-3.2-3B, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 38.25, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 20.19, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 3.93, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 3.36, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 8.58, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 17.16, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for NousResearch/Hermes-3-Llama-3.2-3B (base checkpoint). This q4f16_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "Hermes-3-Llama-3.1-8B-q4f32_1-MLC",
@@ -628,17 +428,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 23.49,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for NousResearch/Hermes-3-Llama-3.1-8B (base checkpoint). This q4f32_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row NousResearch/Hermes-3-Llama-3.1-8B, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 61.70, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 30.72, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 4.76, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 6.38, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 13.62, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 23.77, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for NousResearch/Hermes-3-Llama-3.1-8B (base checkpoint). This q4f32_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "Hermes-3-Llama-3.1-8B-q4f16_1-MLC",
@@ -657,17 +447,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 23.49,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for NousResearch/Hermes-3-Llama-3.1-8B (base checkpoint). This q4f16_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row NousResearch/Hermes-3-Llama-3.1-8B, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 61.70, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 30.72, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 4.76, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 6.38, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 13.62, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 23.77, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for NousResearch/Hermes-3-Llama-3.1-8B (base checkpoint). This q4f16_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "Hermes-2-Pro-Mistral-7B-q4f16_1-MLC",
@@ -685,17 +465,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 21.84,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for NousResearch/Hermes-2-Pro-Mistral-7B (base checkpoint). This q4f16_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row NousResearch/Hermes-2-Pro-Mistral-7B, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 56.68, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 29.43, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 6.04, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 3.13, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 14.13, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 21.63, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for NousResearch/Hermes-2-Pro-Mistral-7B (base checkpoint). This q4f16_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "Phi-3.5-mini-instruct-q4f16_1-MLC",
@@ -713,17 +483,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 28.18,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for microsoft/Phi-3.5-mini-instruct (base checkpoint). This q4f16_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row microsoft/Phi-3.5-mini-instruct, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 57.75, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 36.75, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 19.64, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 11.97, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 10.10, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 32.91, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for microsoft/Phi-3.5-mini-instruct (base checkpoint). This q4f16_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "Phi-3.5-mini-instruct-q4f32_1-MLC",
@@ -741,17 +501,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 28.18,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for microsoft/Phi-3.5-mini-instruct (base checkpoint). This q4f32_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row microsoft/Phi-3.5-mini-instruct, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 57.75, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 36.75, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 19.64, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 11.97, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 10.10, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 32.91, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for microsoft/Phi-3.5-mini-instruct (base checkpoint). This q4f32_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "Phi-3.5-mini-instruct-q4f16_1-MLC-1k",
@@ -769,17 +519,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 28.18,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for microsoft/Phi-3.5-mini-instruct (base checkpoint). This q4f16_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row microsoft/Phi-3.5-mini-instruct, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 57.75, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 36.75, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 19.64, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 11.97, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 10.10, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 32.91, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for microsoft/Phi-3.5-mini-instruct (base checkpoint). This q4f16_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "Phi-3.5-mini-instruct-q4f32_1-MLC-1k",
@@ -797,17 +537,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 28.18,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for microsoft/Phi-3.5-mini-instruct (base checkpoint). This q4f32_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row microsoft/Phi-3.5-mini-instruct, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 57.75, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 36.75, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 19.64, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 11.97, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 10.10, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 32.91, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for microsoft/Phi-3.5-mini-instruct (base checkpoint). This q4f32_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "Phi-3.5-vision-instruct-q4f16_1-MLC",
@@ -859,17 +589,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 29.41,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for microsoft/Phi-4-mini-instruct (base checkpoint). This q4f16_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row microsoft/Phi-4-mini-instruct, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 73.78, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 38.74, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 16.99, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 7.94, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 6.45, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 32.58, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for microsoft/Phi-4-mini-instruct (base checkpoint). This q4f16_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "Phi-4-mini-instruct-q4f32_1-MLC",
@@ -887,17 +607,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 29.41,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for microsoft/Phi-4-mini-instruct (base checkpoint). This q4f32_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row microsoft/Phi-4-mini-instruct, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 73.78, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 38.74, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 16.99, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 7.94, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 6.45, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 32.58, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for microsoft/Phi-4-mini-instruct (base checkpoint). This q4f32_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "Mistral-7B-Instruct-v0.3-q4f16_1-MLC",
@@ -915,17 +625,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 19.23,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for mistralai/Mistral-7B-Instruct-v0.3 (base checkpoint). This q4f16_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row mistralai/Mistral-7B-Instruct-v0.3, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 54.65, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 25.57, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 3.85, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 3.91, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 4.30, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 23.06, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for mistralai/Mistral-7B-Instruct-v0.3 (base checkpoint). This q4f16_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "Mistral-7B-Instruct-v0.3-q4f32_1-MLC",
@@ -943,17 +643,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 19.23,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for mistralai/Mistral-7B-Instruct-v0.3 (base checkpoint). This q4f32_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row mistralai/Mistral-7B-Instruct-v0.3, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 54.65, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 25.57, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 3.85, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 3.91, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 4.30, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 23.06, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for mistralai/Mistral-7B-Instruct-v0.3 (base checkpoint). This q4f32_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "Mistral-7B-Instruct-v0.2-q4f16_1-MLC",
@@ -971,17 +661,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 18.51,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for mistralai/Mistral-7B-Instruct-v0.2 (base checkpoint). This q4f16_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row mistralai/Mistral-7B-Instruct-v0.2, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 54.96, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 22.91, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 3.02, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 3.47, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 7.61, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 19.08, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for mistralai/Mistral-7B-Instruct-v0.2 (base checkpoint). This q4f16_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "OpenHermes-2.5-Mistral-7B-q4f16_1-MLC",
@@ -999,17 +679,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 21.32,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for teknium/OpenHermes-2.5-Mistral-7B (base checkpoint). This q4f16_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row teknium/OpenHermes-2.5-Mistral-7B, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 55.71, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 27.77, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 5.06, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 4.47, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 12.06, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 22.83, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for teknium/OpenHermes-2.5-Mistral-7B (base checkpoint). This q4f16_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "NeuralHermes-2.5-Mistral-7B-q4f16_1-MLC",
@@ -1096,17 +766,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 15.02,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for HuggingFaceTB/SmolLM2-1.7B-Instruct (base checkpoint). This q4f16_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row HuggingFaceTB/SmolLM2-1.7B-Instruct, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 53.68, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 10.92, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 5.82, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 3.91, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 4.10, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 11.71, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for HuggingFaceTB/SmolLM2-1.7B-Instruct (base checkpoint). This q4f16_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "SmolLM2-1.7B-Instruct-q4f32_1-MLC",
@@ -1124,17 +784,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 15.02,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for HuggingFaceTB/SmolLM2-1.7B-Instruct (base checkpoint). This q4f32_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row HuggingFaceTB/SmolLM2-1.7B-Instruct, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 53.68, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 10.92, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 5.82, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 3.91, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 4.10, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 11.71, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for HuggingFaceTB/SmolLM2-1.7B-Instruct (base checkpoint). This q4f32_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "SmolLM2-360M-Instruct-q0f16-MLC",
@@ -1152,17 +802,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 8.14,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for HuggingFaceTB/SmolLM2-360M-Instruct (base checkpoint). This q0f16 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row HuggingFaceTB/SmolLM2-360M-Instruct, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 38.42, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 4.17, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 1.51, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 0.67, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 2.77, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 1.30, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for HuggingFaceTB/SmolLM2-360M-Instruct (base checkpoint). This q0f16 build is quantized and was not measured itself."
         ),
         new(
             Id: "SmolLM2-360M-Instruct-q0f32-MLC",
@@ -1180,17 +820,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 8.14,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for HuggingFaceTB/SmolLM2-360M-Instruct (base checkpoint). This q0f32 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row HuggingFaceTB/SmolLM2-360M-Instruct, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 38.42, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 4.17, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 1.51, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 0.67, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 2.77, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 1.30, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for HuggingFaceTB/SmolLM2-360M-Instruct (base checkpoint). This q0f32 build is quantized and was not measured itself."
         ),
         new(
             Id: "SmolLM2-360M-Instruct-q4f16_1-MLC",
@@ -1208,17 +838,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 8.14,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for HuggingFaceTB/SmolLM2-360M-Instruct (base checkpoint). This q4f16_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row HuggingFaceTB/SmolLM2-360M-Instruct, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 38.42, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 4.17, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 1.51, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 0.67, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 2.77, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 1.30, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for HuggingFaceTB/SmolLM2-360M-Instruct (base checkpoint). This q4f16_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "SmolLM2-360M-Instruct-q4f32_1-MLC",
@@ -1236,17 +856,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 8.14,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for HuggingFaceTB/SmolLM2-360M-Instruct (base checkpoint). This q4f32_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row HuggingFaceTB/SmolLM2-360M-Instruct, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 38.42, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 4.17, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 1.51, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 0.67, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 2.77, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 1.30, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for HuggingFaceTB/SmolLM2-360M-Instruct (base checkpoint). This q4f32_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "SmolLM2-135M-Instruct-q0f16-MLC",
@@ -1264,17 +874,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 3.21,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for HuggingFaceTB/SmolLM2-135M-Instruct (base checkpoint). This q0f16 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row HuggingFaceTB/SmolLM2-135M-Instruct, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 5.93, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 4.80, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 1.44, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 0.00, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 6.06, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 1.02, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for HuggingFaceTB/SmolLM2-135M-Instruct (base checkpoint). This q0f16 build is quantized and was not measured itself."
         ),
         new(
             Id: "SmolLM2-135M-Instruct-q0f32-MLC",
@@ -1292,17 +892,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 3.21,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for HuggingFaceTB/SmolLM2-135M-Instruct (base checkpoint). This q0f32 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row HuggingFaceTB/SmolLM2-135M-Instruct, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 5.93, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 4.80, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 1.44, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 0.00, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 6.06, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 1.02, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for HuggingFaceTB/SmolLM2-135M-Instruct (base checkpoint). This q0f32 build is quantized and was not measured itself."
         ),
         new(
             Id: "gemma-4-E2B-it-q4f16_1-MLC",
@@ -1355,17 +945,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 17.05,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for google/gemma-2-2b-it (base checkpoint). This q4f16_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row google/gemma-2-2b-it, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 56.68, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 17.98, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 0.08, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 3.24, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 7.08, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 17.22, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for google/gemma-2-2b-it (base checkpoint). This q4f16_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "gemma-2-2b-it-q4f32_1-MLC",
@@ -1384,17 +964,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 17.05,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for google/gemma-2-2b-it (base checkpoint). This q4f32_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row google/gemma-2-2b-it, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 56.68, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 17.98, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 0.08, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 3.24, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 7.08, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 17.22, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for google/gemma-2-2b-it (base checkpoint). This q4f32_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "gemma-2-2b-it-q4f16_1-MLC-1k",
@@ -1413,17 +983,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 17.05,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for google/gemma-2-2b-it (base checkpoint). This q4f16_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row google/gemma-2-2b-it, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 56.68, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 17.98, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 0.08, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 3.24, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 7.08, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 17.22, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for google/gemma-2-2b-it (base checkpoint). This q4f16_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "gemma-2-2b-it-q4f32_1-MLC-1k",
@@ -1442,17 +1002,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 17.05,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for google/gemma-2-2b-it (base checkpoint). This q4f32_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row google/gemma-2-2b-it, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 56.68, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 17.98, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 0.08, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 3.24, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 7.08, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 17.22, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for google/gemma-2-2b-it (base checkpoint). This q4f32_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "gemma-2-9b-it-q4f16_1-MLC",
@@ -1471,17 +1021,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 32.07,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for google/gemma-2-9b-it (base checkpoint). This q4f16_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row google/gemma-2-9b-it, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 74.36, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 42.14, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 19.49, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 14.77, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 9.74, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 31.95, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for google/gemma-2-9b-it (base checkpoint). This q4f16_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "gemma-2-9b-it-q4f32_1-MLC",
@@ -1500,17 +1040,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 32.07,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for google/gemma-2-9b-it (base checkpoint). This q4f32_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row google/gemma-2-9b-it, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 74.36, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 42.14, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 19.49, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 14.77, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 9.74, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 31.95, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for google/gemma-2-9b-it (base checkpoint). This q4f32_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "gemma-2-2b-jpn-it-q4f16_1-MLC",
@@ -1529,17 +1059,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 16.68,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for google/gemma-2-2b-jpn-it (base checkpoint). This q4f16_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row google/gemma-2-2b-jpn-it, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 52.88, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 17.85, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 4.76, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 3.36, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 4.93, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 16.30, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for google/gemma-2-2b-jpn-it (base checkpoint). This q4f16_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "gemma-2-2b-jpn-it-q4f32_1-MLC",
@@ -1558,17 +1078,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 16.68,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for google/gemma-2-2b-jpn-it (base checkpoint). This q4f32_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row google/gemma-2-2b-jpn-it, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 52.88, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 17.85, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 4.76, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 3.36, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 4.93, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 16.30, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for google/gemma-2-2b-jpn-it (base checkpoint). This q4f32_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "gemma3-1b-it-q4f16_1-MLC",
@@ -1586,15 +1096,7 @@ public static class BrowserModelCatalog
             MemoryMb: 711.07,
             Type: BrowserModelType.Instruct,
             Score: 11.39,
-            ScoreIsBenchmarked: false,
-            Benchmarks: new ModelBenchmarks(
-                "Gemma 3 model card for gemma-3-1b-it (ai.google.dev/gemma/docs/core/model_card_3), 0-shot IT results",
-                [
-                    new BenchmarkResult("GSM8K", 62.80, "accuracy", "0-shot"),
-                    new BenchmarkResult("GPQA Diamond", 19.20, "accuracy", "0-shot"),
-                    new BenchmarkResult("MMLU (Pro)", 14.70, "accuracy", "0-shot"),
-                    new BenchmarkResult("Global-MMLU-Lite", 34.20, "accuracy", "0-shot"),
-                ])
+            ScoreIsBenchmarked: false
         ),
         new(
             Id: "OLMo-2-1124-7B-Instruct-q4f16_1-MLC",
@@ -1612,17 +1114,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 21.79,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for allenai/OLMo-2-1124-7B-Instruct (base checkpoint). This q4f16_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row allenai/OLMo-2-1124-7B-Instruct, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 72.44, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 16.33, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 14.88, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 3.80, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 4.69, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 18.58, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for allenai/OLMo-2-1124-7B-Instruct (base checkpoint). This q4f16_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "OLMo-2-1124-7B-Instruct-q4f32_1-MLC",
@@ -1640,17 +1132,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 21.79,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for allenai/OLMo-2-1124-7B-Instruct (base checkpoint). This q4f32_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row allenai/OLMo-2-1124-7B-Instruct, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 72.44, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 16.33, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 14.88, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 3.80, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 4.69, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 18.58, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for allenai/OLMo-2-1124-7B-Instruct (base checkpoint). This q4f32_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "OLMo-2-0425-1B-Instruct-q4f16_1-MLC",
@@ -2025,17 +1507,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 10.11,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for Qwen/Qwen2.5-0.5B-Instruct (base checkpoint). This q4f16_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row Qwen/Qwen2.5-0.5B-Instruct, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 31.53, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 8.17, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 10.35, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 1.23, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 1.37, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 8.00, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for Qwen/Qwen2.5-0.5B-Instruct (base checkpoint). This q4f16_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "Qwen2.5-0.5B-Instruct-q4f32_1-MLC",
@@ -2053,17 +1525,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 10.11,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for Qwen/Qwen2.5-0.5B-Instruct (base checkpoint). This q4f32_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row Qwen/Qwen2.5-0.5B-Instruct, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 31.53, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 8.17, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 10.35, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 1.23, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 1.37, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 8.00, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for Qwen/Qwen2.5-0.5B-Instruct (base checkpoint). This q4f32_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "Qwen2.5-0.5B-Instruct-q0f16-MLC",
@@ -2081,17 +1543,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 10.11,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for Qwen/Qwen2.5-0.5B-Instruct (base checkpoint). This q0f16 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row Qwen/Qwen2.5-0.5B-Instruct, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 31.53, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 8.17, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 10.35, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 1.23, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 1.37, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 8.00, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for Qwen/Qwen2.5-0.5B-Instruct (base checkpoint). This q0f16 build is quantized and was not measured itself."
         ),
         new(
             Id: "Qwen2.5-0.5B-Instruct-q0f32-MLC",
@@ -2109,17 +1561,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 10.11,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for Qwen/Qwen2.5-0.5B-Instruct (base checkpoint). This q0f32 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row Qwen/Qwen2.5-0.5B-Instruct, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 31.53, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 8.17, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 10.35, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 1.23, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 1.37, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 8.00, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for Qwen/Qwen2.5-0.5B-Instruct (base checkpoint). This q0f32 build is quantized and was not measured itself."
         ),
         new(
             Id: "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
@@ -2137,17 +1579,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 18.43,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for Qwen/Qwen2.5-1.5B-Instruct (base checkpoint). This q4f16_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row Qwen/Qwen2.5-1.5B-Instruct, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 44.76, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 19.81, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 22.05, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 0.78, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 3.19, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 19.99, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for Qwen/Qwen2.5-1.5B-Instruct (base checkpoint). This q4f16_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "Qwen2.5-1.5B-Instruct-q4f32_1-MLC",
@@ -2165,17 +1597,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 18.43,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for Qwen/Qwen2.5-1.5B-Instruct (base checkpoint). This q4f32_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row Qwen/Qwen2.5-1.5B-Instruct, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 44.76, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 19.81, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 22.05, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 0.78, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 3.19, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 19.99, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for Qwen/Qwen2.5-1.5B-Instruct (base checkpoint). This q4f32_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "Qwen2.5-3B-Instruct-q4f16_1-MLC",
@@ -2194,17 +1616,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 27.16,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for Qwen/Qwen2.5-3B-Instruct (base checkpoint). This q4f16_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row Qwen/Qwen2.5-3B-Instruct, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 64.75, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 25.80, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 36.78, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 3.02, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 7.57, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 25.05, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for Qwen/Qwen2.5-3B-Instruct (base checkpoint). This q4f16_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "Qwen2.5-3B-Instruct-q4f32_1-MLC",
@@ -2223,17 +1635,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 27.16,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for Qwen/Qwen2.5-3B-Instruct (base checkpoint). This q4f32_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row Qwen/Qwen2.5-3B-Instruct, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 64.75, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 25.80, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 36.78, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 3.02, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 7.57, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 25.05, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for Qwen/Qwen2.5-3B-Instruct (base checkpoint). This q4f32_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "Qwen2.5-7B-Instruct-q4f16_1-MLC",
@@ -2251,17 +1653,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 35.20,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for Qwen/Qwen2.5-7B-Instruct (base checkpoint). This q4f16_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row Qwen/Qwen2.5-7B-Instruct, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 75.85, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 34.89, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 50.00, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 5.48, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 8.45, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 36.52, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for Qwen/Qwen2.5-7B-Instruct (base checkpoint). This q4f16_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "Qwen2.5-7B-Instruct-q4f32_1-MLC",
@@ -2279,17 +1671,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 35.20,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for Qwen/Qwen2.5-7B-Instruct (base checkpoint). This q4f32_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row Qwen/Qwen2.5-7B-Instruct, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 75.85, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 34.89, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 50.00, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 5.48, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 8.45, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 36.52, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for Qwen/Qwen2.5-7B-Instruct (base checkpoint). This q4f32_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "Qwen2.5-Coder-0.5B-Instruct-q4f16_1-MLC",
@@ -2445,17 +1827,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 22.52,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for Qwen/Qwen2.5-Coder-7B-Instruct (base checkpoint). This q4f16_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row Qwen/Qwen2.5-Coder-7B-Instruct, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 61.47, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 28.73, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 3.10, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 5.82, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 9.88, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 26.16, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for Qwen/Qwen2.5-Coder-7B-Instruct (base checkpoint). This q4f16_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "Qwen2.5-Coder-7B-Instruct-q4f32_1-MLC",
@@ -2473,17 +1845,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 22.52,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for Qwen/Qwen2.5-Coder-7B-Instruct (base checkpoint). This q4f32_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row Qwen/Qwen2.5-Coder-7B-Instruct, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 61.47, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 28.73, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 3.10, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 5.82, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 9.88, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 26.16, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for Qwen/Qwen2.5-Coder-7B-Instruct (base checkpoint). This q4f32_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "Qwen2.5-Math-1.5B-Instruct-q4f16_1-MLC",
@@ -2501,17 +1863,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 12.02,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for Qwen/Qwen2.5-Math-1.5B-Instruct (base checkpoint). This q4f16_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row Qwen/Qwen2.5-Math-1.5B-Instruct, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 18.56, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 12.86, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 26.28, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 2.01, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 3.53, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 8.90, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for Qwen/Qwen2.5-Math-1.5B-Instruct (base checkpoint). This q4f16_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "Qwen2.5-Math-1.5B-Instruct-q4f32_1-MLC",
@@ -2529,17 +1881,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 12.02,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for Qwen/Qwen2.5-Math-1.5B-Instruct (base checkpoint). This q4f32_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row Qwen/Qwen2.5-Math-1.5B-Instruct, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 18.56, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 12.86, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 26.28, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 2.01, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 3.53, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 8.90, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for Qwen/Qwen2.5-Math-1.5B-Instruct (base checkpoint). This q4f32_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "stablelm-2-zephyr-1_6b-q4f16_1-MLC",
@@ -2558,17 +1900,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 9.46,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for stabilityai/stablelm-2-zephyr-1_6b (base checkpoint). This q4f16_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row stabilityai/stablelm-2-zephyr-1_6b, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 32.79, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 6.71, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 3.32, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 0.00, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 5.99, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 7.93, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for stabilityai/stablelm-2-zephyr-1_6b (base checkpoint). This q4f16_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "stablelm-2-zephyr-1_6b-q4f32_1-MLC",
@@ -2587,17 +1919,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 9.46,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for stabilityai/stablelm-2-zephyr-1_6b (base checkpoint). This q4f32_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row stabilityai/stablelm-2-zephyr-1_6b, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 32.79, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 6.71, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 3.32, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 0.00, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 5.99, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 7.93, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for stabilityai/stablelm-2-zephyr-1_6b (base checkpoint). This q4f32_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "stablelm-2-zephyr-1_6b-q4f16_1-MLC-1k",
@@ -2616,17 +1938,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 9.46,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for stabilityai/stablelm-2-zephyr-1_6b (base checkpoint). This q4f16_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row stabilityai/stablelm-2-zephyr-1_6b, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 32.79, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 6.71, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 3.32, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 0.00, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 5.99, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 7.93, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for stabilityai/stablelm-2-zephyr-1_6b (base checkpoint). This q4f16_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "stablelm-2-zephyr-1_6b-q4f32_1-MLC-1k",
@@ -2645,17 +1957,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 9.46,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for stabilityai/stablelm-2-zephyr-1_6b (base checkpoint). This q4f32_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row stabilityai/stablelm-2-zephyr-1_6b, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 32.79, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 6.71, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 3.32, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 0.00, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 5.99, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 7.93, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for stabilityai/stablelm-2-zephyr-1_6b (base checkpoint). This q4f32_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "RedPajama-INCITE-Chat-3B-v1-q4f16_1-MLC",
@@ -2673,17 +1975,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 4.85,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for togethercomputer/RedPajama-INCITE-Chat-3B-v1 (base checkpoint). This q4f16_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row togethercomputer/RedPajama-INCITE-Chat-3B-v1, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 16.52, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 5.16, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 0.91, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 0.00, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 5.09, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 1.41, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for togethercomputer/RedPajama-INCITE-Chat-3B-v1 (base checkpoint). This q4f16_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "RedPajama-INCITE-Chat-3B-v1-q4f32_1-MLC",
@@ -2701,17 +1993,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 4.85,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for togethercomputer/RedPajama-INCITE-Chat-3B-v1 (base checkpoint). This q4f32_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row togethercomputer/RedPajama-INCITE-Chat-3B-v1, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 16.52, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 5.16, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 0.91, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 0.00, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 5.09, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 1.41, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for togethercomputer/RedPajama-INCITE-Chat-3B-v1 (base checkpoint). This q4f32_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "RedPajama-INCITE-Chat-3B-v1-q4f16_1-MLC-1k",
@@ -2729,17 +2011,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 4.85,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for togethercomputer/RedPajama-INCITE-Chat-3B-v1 (base checkpoint). This q4f16_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row togethercomputer/RedPajama-INCITE-Chat-3B-v1, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 16.52, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 5.16, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 0.91, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 0.00, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 5.09, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 1.41, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for togethercomputer/RedPajama-INCITE-Chat-3B-v1 (base checkpoint). This q4f16_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "RedPajama-INCITE-Chat-3B-v1-q4f32_1-MLC-1k",
@@ -2757,17 +2029,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 4.85,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for togethercomputer/RedPajama-INCITE-Chat-3B-v1 (base checkpoint). This q4f32_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row togethercomputer/RedPajama-INCITE-Chat-3B-v1, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 16.52, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 5.16, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 0.91, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 0.00, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 5.09, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 1.41, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for togethercomputer/RedPajama-INCITE-Chat-3B-v1 (base checkpoint). This q4f32_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "TinyLlama-1.1B-Chat-v1.0-q4f16_1-MLC",
@@ -2785,17 +2047,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 2.82,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for TinyLlama/TinyLlama-1.1B-Chat-v1.0 (base checkpoint). This q4f16_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row TinyLlama/TinyLlama-1.1B-Chat-v1.0, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 5.96, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 4.01, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 1.51, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 0.00, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 4.31, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 1.12, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for TinyLlama/TinyLlama-1.1B-Chat-v1.0 (base checkpoint). This q4f16_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "TinyLlama-1.1B-Chat-v1.0-q4f32_1-MLC",
@@ -2813,17 +2065,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 2.82,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for TinyLlama/TinyLlama-1.1B-Chat-v1.0 (base checkpoint). This q4f32_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row TinyLlama/TinyLlama-1.1B-Chat-v1.0, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 5.96, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 4.01, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 1.51, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 0.00, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 4.31, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 1.12, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for TinyLlama/TinyLlama-1.1B-Chat-v1.0 (base checkpoint). This q4f32_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "TinyLlama-1.1B-Chat-v1.0-q4f16_1-MLC-1k",
@@ -2841,17 +2083,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 2.82,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for TinyLlama/TinyLlama-1.1B-Chat-v1.0 (base checkpoint). This q4f16_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row TinyLlama/TinyLlama-1.1B-Chat-v1.0, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 5.96, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 4.01, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 1.51, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 0.00, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 4.31, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 1.12, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for TinyLlama/TinyLlama-1.1B-Chat-v1.0 (base checkpoint). This q4f16_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "TinyLlama-1.1B-Chat-v1.0-q4f32_1-MLC-1k",
@@ -2869,17 +2101,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 2.82,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for TinyLlama/TinyLlama-1.1B-Chat-v1.0 (base checkpoint). This q4f32_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row TinyLlama/TinyLlama-1.1B-Chat-v1.0, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 5.96, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 4.01, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 1.51, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 0.00, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 4.31, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 1.12, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for TinyLlama/TinyLlama-1.1B-Chat-v1.0 (base checkpoint). This q4f32_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "Ministral-3-3B-Reasoning-2512-q4f16_1-MLC",
@@ -2999,18 +2221,7 @@ public static class BrowserModelCatalog
             MemoryMb: 1001.09,
             Type: BrowserModelType.Instruct,
             Score: 12.31,
-            ScoreIsBenchmarked: false,
-            Benchmarks: new ModelBenchmarks(
-                "Liquid AI, Introducing LFM2.5 (liquid.ai/blog), vendor-reported for LFM2.5-1.2B-Instruct",
-                [
-                    new BenchmarkResult("GPQA", 38.89, "accuracy"),
-                    new BenchmarkResult("MMLU-Pro", 44.35, "accuracy"),
-                    new BenchmarkResult("IFEval", 86.23, "accuracy"),
-                    new BenchmarkResult("IFBench", 47.33, "accuracy"),
-                    new BenchmarkResult("Multi-IF", 60.98, "accuracy"),
-                    new BenchmarkResult("AIME25", 14.00, "accuracy"),
-                    new BenchmarkResult("BFCLv3", 49.12, "accuracy"),
-                ])
+            ScoreIsBenchmarked: false
         ),
         new(
             Id: "LFM2.5-1.2B-Instruct-q4f32_1-MLC",
@@ -3028,18 +2239,7 @@ public static class BrowserModelCatalog
             MemoryMb: 1172.18,
             Type: BrowserModelType.Instruct,
             Score: 12.31,
-            ScoreIsBenchmarked: false,
-            Benchmarks: new ModelBenchmarks(
-                "Liquid AI, Introducing LFM2.5 (liquid.ai/blog), vendor-reported for LFM2.5-1.2B-Instruct",
-                [
-                    new BenchmarkResult("GPQA", 38.89, "accuracy"),
-                    new BenchmarkResult("MMLU-Pro", 44.35, "accuracy"),
-                    new BenchmarkResult("IFEval", 86.23, "accuracy"),
-                    new BenchmarkResult("IFBench", 47.33, "accuracy"),
-                    new BenchmarkResult("Multi-IF", 60.98, "accuracy"),
-                    new BenchmarkResult("AIME25", 14.00, "accuracy"),
-                    new BenchmarkResult("BFCLv3", 49.12, "accuracy"),
-                ])
+            ScoreIsBenchmarked: false
         ),
         new(
             Id: "LFM2.5-350M-q4f16_1-MLC",
@@ -3094,17 +2294,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 43.41,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for meta-llama/Llama-3.1-70B-Instruct (base checkpoint). This q3f16_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row meta-llama/Llama-3.1-70B-Instruct, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 86.69, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 55.93, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 38.07, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 14.21, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 17.69, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 47.88, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for meta-llama/Llama-3.1-70B-Instruct (base checkpoint). This q3f16_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "Qwen2-0.5B-Instruct-q4f16_1-MLC",
@@ -3122,17 +2312,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 6.59,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for Qwen/Qwen2-0.5B-Instruct (base checkpoint). This q4f16_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row Qwen/Qwen2-0.5B-Instruct, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 22.47, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 5.88, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 2.87, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 0.00, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 2.41, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 5.90, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for Qwen/Qwen2-0.5B-Instruct (base checkpoint). This q4f16_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "Qwen2-0.5B-Instruct-q0f16-MLC",
@@ -3150,17 +2330,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 6.59,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for Qwen/Qwen2-0.5B-Instruct (base checkpoint). This q0f16 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row Qwen/Qwen2-0.5B-Instruct, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 22.47, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 5.88, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 2.87, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 0.00, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 2.41, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 5.90, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for Qwen/Qwen2-0.5B-Instruct (base checkpoint). This q0f16 build is quantized and was not measured itself."
         ),
         new(
             Id: "Qwen2-0.5B-Instruct-q0f32-MLC",
@@ -3178,17 +2348,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 6.59,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for Qwen/Qwen2-0.5B-Instruct (base checkpoint). This q0f32 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row Qwen/Qwen2-0.5B-Instruct, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 22.47, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 5.88, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 2.87, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 0.00, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 2.41, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 5.90, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for Qwen/Qwen2-0.5B-Instruct (base checkpoint). This q0f32 build is quantized and was not measured itself."
         ),
         new(
             Id: "Qwen2-1.5B-Instruct-q4f16_1-MLC",
@@ -3206,17 +2366,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 14.14,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for Qwen/Qwen2-1.5B-Instruct (base checkpoint). This q4f16_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row Qwen/Qwen2-1.5B-Instruct, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 33.71, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 13.70, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 7.18, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 1.57, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 12.03, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 16.68, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for Qwen/Qwen2-1.5B-Instruct (base checkpoint). This q4f16_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "Qwen2-1.5B-Instruct-q4f32_1-MLC",
@@ -3234,17 +2384,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 14.14,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for Qwen/Qwen2-1.5B-Instruct (base checkpoint). This q4f32_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row Qwen/Qwen2-1.5B-Instruct, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 33.71, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 13.70, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 7.18, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 1.57, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 12.03, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 16.68, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for Qwen/Qwen2-1.5B-Instruct (base checkpoint). This q4f32_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "Qwen2-7B-Instruct-q4f16_1-MLC",
@@ -3262,17 +2402,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 27.94,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for Qwen/Qwen2-7B-Instruct (base checkpoint). This q4f16_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row Qwen/Qwen2-7B-Instruct, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 56.79, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 37.81, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 27.64, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 6.38, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 7.37, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 31.64, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for Qwen/Qwen2-7B-Instruct (base checkpoint). This q4f16_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "Qwen2-7B-Instruct-q4f32_1-MLC",
@@ -3290,17 +2420,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 27.94,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for Qwen/Qwen2-7B-Instruct (base checkpoint). This q4f32_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row Qwen/Qwen2-7B-Instruct, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 56.79, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 37.81, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 27.64, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 6.38, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 7.37, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 31.64, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for Qwen/Qwen2-7B-Instruct (base checkpoint). This q4f32_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "Qwen2-Math-1.5B-Instruct-q4f16_1-MLC",
@@ -3476,17 +2596,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 27.56,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for microsoft/Phi-3-mini-4k-instruct (base checkpoint). This q4f16_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row microsoft/Phi-3-mini-4k-instruct, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 54.77, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 36.56, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 16.39, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 10.96, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 13.12, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 33.58, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for microsoft/Phi-3-mini-4k-instruct (base checkpoint). This q4f16_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "Phi-3-mini-4k-instruct-q4f32_1-MLC",
@@ -3504,17 +2614,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 27.56,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for microsoft/Phi-3-mini-4k-instruct (base checkpoint). This q4f32_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row microsoft/Phi-3-mini-4k-instruct, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 54.77, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 36.56, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 16.39, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 10.96, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 13.12, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 33.58, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for microsoft/Phi-3-mini-4k-instruct (base checkpoint). This q4f32_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "Phi-3-mini-4k-instruct-q4f16_1-MLC-1k",
@@ -3532,17 +2632,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 27.56,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for microsoft/Phi-3-mini-4k-instruct (base checkpoint). This q4f16_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row microsoft/Phi-3-mini-4k-instruct, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 54.77, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 36.56, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 16.39, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 10.96, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 13.12, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 33.58, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for microsoft/Phi-3-mini-4k-instruct (base checkpoint). This q4f16_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "Phi-3-mini-4k-instruct-q4f32_1-MLC-1k",
@@ -3560,17 +2650,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 27.56,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for microsoft/Phi-3-mini-4k-instruct (base checkpoint). This q4f32_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row microsoft/Phi-3-mini-4k-instruct, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 54.77, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 36.56, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 16.39, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 10.96, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 13.12, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 33.58, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for microsoft/Phi-3-mini-4k-instruct (base checkpoint). This q4f32_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "Llama-2-7b-chat-hf-q4f32_1-MLC-1k",
@@ -3589,17 +2669,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 9.61,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for meta-llama/Llama-2-7b-chat-hf (base checkpoint). This q4f32_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row meta-llama/Llama-2-7b-chat-hf, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 39.86, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 4.46, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 1.96, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 0.45, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 3.28, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 7.64, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for meta-llama/Llama-2-7b-chat-hf (base checkpoint). This q4f32_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "Llama-2-7b-chat-hf-q4f16_1-MLC-1k",
@@ -3618,17 +2688,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 9.61,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for meta-llama/Llama-2-7b-chat-hf (base checkpoint). This q4f16_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row meta-llama/Llama-2-7b-chat-hf, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 39.86, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 4.46, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 1.96, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 0.45, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 3.28, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 7.64, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for meta-llama/Llama-2-7b-chat-hf (base checkpoint). This q4f16_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "Llama-2-7b-chat-hf-q4f32_1-MLC",
@@ -3647,17 +2707,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 9.61,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for meta-llama/Llama-2-7b-chat-hf (base checkpoint). This q4f32_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row meta-llama/Llama-2-7b-chat-hf, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 39.86, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 4.46, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 1.96, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 0.45, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 3.28, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 7.64, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for meta-llama/Llama-2-7b-chat-hf (base checkpoint). This q4f32_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "Llama-2-7b-chat-hf-q4f16_1-MLC",
@@ -3676,17 +2726,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 9.61,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for meta-llama/Llama-2-7b-chat-hf (base checkpoint). This q4f16_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row meta-llama/Llama-2-7b-chat-hf, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 39.86, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 4.46, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 1.96, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 0.45, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 3.28, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 7.64, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for meta-llama/Llama-2-7b-chat-hf (base checkpoint). This q4f16_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "Llama-2-13b-chat-hf-q4f16_1-MLC",
@@ -3705,17 +2745,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 11.13,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for meta-llama/Llama-2-13b-chat-hf (base checkpoint). This q4f16_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row meta-llama/Llama-2-13b-chat-hf, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 39.85, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 7.16, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 1.36, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 0.00, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 8.16, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 10.26, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for meta-llama/Llama-2-13b-chat-hf (base checkpoint). This q4f16_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "gemma-2b-it-q4f16_1-MLC",
@@ -3734,17 +2764,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 7.49,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for google/gemma-2b-it (base checkpoint). This q4f16_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row google/gemma-2b-it, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 26.90, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 5.21, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 2.04, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 3.80, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 3.03, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 3.92, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for google/gemma-2b-it (base checkpoint). This q4f16_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "gemma-2b-it-q4f32_1-MLC",
@@ -3763,17 +2783,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 7.49,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for google/gemma-2b-it (base checkpoint). This q4f32_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row google/gemma-2b-it, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 26.90, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 5.21, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 2.04, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 3.80, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 3.03, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 3.92, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for google/gemma-2b-it (base checkpoint). This q4f32_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "gemma-2b-it-q4f16_1-MLC-1k",
@@ -3792,17 +2802,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 7.49,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for google/gemma-2b-it (base checkpoint). This q4f16_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row google/gemma-2b-it, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 26.90, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 5.21, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 2.04, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 3.80, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 3.03, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 3.92, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for google/gemma-2b-it (base checkpoint). This q4f16_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "gemma-2b-it-q4f32_1-MLC-1k",
@@ -3821,17 +2821,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 7.49,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for google/gemma-2b-it (base checkpoint). This q4f32_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row google/gemma-2b-it, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 26.90, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 5.21, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 2.04, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 3.80, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 3.03, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 3.92, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for google/gemma-2b-it (base checkpoint). This q4f32_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "phi-2-q4f16_1-MLC",
@@ -3849,17 +2839,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 15.53,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for microsoft/phi-2 (base checkpoint). This q4f16_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row microsoft/phi-2, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 27.39, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 28.04, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 2.95, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 2.91, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 13.84, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 18.09, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for microsoft/phi-2 (base checkpoint). This q4f16_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "phi-2-q4f32_1-MLC",
@@ -3877,17 +2857,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 15.53,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for microsoft/phi-2 (base checkpoint). This q4f32_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row microsoft/phi-2, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 27.39, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 28.04, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 2.95, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 2.91, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 13.84, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 18.09, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for microsoft/phi-2 (base checkpoint). This q4f32_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "phi-2-q4f16_1-MLC-1k",
@@ -3905,17 +2875,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 15.53,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for microsoft/phi-2 (base checkpoint). This q4f16_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row microsoft/phi-2, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 27.39, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 28.04, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 2.95, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 2.91, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 13.84, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 18.09, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for microsoft/phi-2 (base checkpoint). This q4f16_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "phi-2-q4f32_1-MLC-1k",
@@ -3933,17 +2893,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 15.53,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for microsoft/phi-2 (base checkpoint). This q4f32_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row microsoft/phi-2, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 27.39, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 28.04, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 2.95, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 2.91, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 13.84, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 18.09, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for microsoft/phi-2 (base checkpoint). This q4f32_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "phi-1_5-q4f16_1-MLC",
@@ -3961,17 +2911,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 7.17,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for microsoft/phi-1_5 (base checkpoint). This q4f16_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row microsoft/phi-1_5, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 20.33, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 7.47, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 1.81, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 2.35, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 3.39, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 7.68, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for microsoft/phi-1_5 (base checkpoint). This q4f16_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "phi-1_5-q4f32_1-MLC",
@@ -3989,17 +2929,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 7.17,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for microsoft/phi-1_5 (base checkpoint). This q4f32_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row microsoft/phi-1_5, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 20.33, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 7.47, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 1.81, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 2.35, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 3.39, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 7.68, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for microsoft/phi-1_5 (base checkpoint). This q4f32_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "phi-1_5-q4f16_1-MLC-1k",
@@ -4017,17 +2947,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 7.17,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for microsoft/phi-1_5 (base checkpoint). This q4f16_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row microsoft/phi-1_5, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 20.33, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 7.47, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 1.81, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 2.35, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 3.39, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 7.68, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for microsoft/phi-1_5 (base checkpoint). This q4f16_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "phi-1_5-q4f32_1-MLC-1k",
@@ -4045,17 +2965,7 @@ public static class BrowserModelCatalog
             Type: BrowserModelType.Instruct,
             Score: 7.17,
             ScoreIsBenchmarked: true,
-            ScoreSource: "Open LLM Leaderboard v2 average for microsoft/phi-1_5 (base checkpoint). This q4f32_1 build is quantized and was not measured itself.",
-            Benchmarks: new ModelBenchmarks(
-                "Open LLM Leaderboard v2 (dataset open-llm-leaderboard/contents), row microsoft/phi-1_5, normalized scores",
-                [
-                    new BenchmarkResult("IFEval", 20.33, "normalized score (%)"),
-                    new BenchmarkResult("BBH", 7.47, "normalized score (%)"),
-                    new BenchmarkResult("MATH Lvl 5", 1.81, "normalized score (%)"),
-                    new BenchmarkResult("GPQA", 2.35, "normalized score (%)"),
-                    new BenchmarkResult("MUSR", 3.39, "normalized score (%)"),
-                    new BenchmarkResult("MMLU-PRO", 7.68, "normalized score (%)"),
-                ])
+            ScoreSource: "Open LLM Leaderboard v2 average for microsoft/phi-1_5 (base checkpoint). This q4f32_1 build is quantized and was not measured itself."
         ),
         new(
             Id: "TinyLlama-1.1B-Chat-v0.4-q4f16_1-MLC",
@@ -4158,26 +3068,7 @@ public static class BrowserModelCatalog
             MemoryMb: 2600,
             Type: BrowserModelType.Instruct,
             Score: 14.90,
-            ScoreIsBenchmarked: false,
-            Benchmarks: new ModelBenchmarks(
-                "google/gemma-4-E2B-it model card, Benchmark Results, Gemma 4 E2B column; the LiteRT-LM build is a conversion of this model",
-                [
-                    new BenchmarkResult("MMLU Pro", 60.0, "accuracy"),
-                    new BenchmarkResult("GPQA Diamond", 43.4, "accuracy"),
-                    new BenchmarkResult("AIME 2026 (no tools)", 37.5, "accuracy"),
-                    new BenchmarkResult("LiveCodeBench v6", 44.0, "pass rate"),
-                    new BenchmarkResult("Codeforces", 633, "ELO"),
-                    new BenchmarkResult("Tau2 (average of 3 runs)", 24.5, "accuracy"),
-                    new BenchmarkResult("BigBench Extra Hard", 21.9, "accuracy"),
-                    new BenchmarkResult("MMMLU", 67.4, "accuracy"),
-                    new BenchmarkResult("MMMU Pro", 44.2, "accuracy"),
-                    new BenchmarkResult("MATH-Vision", 52.4, "accuracy"),
-                    new BenchmarkResult("MedXPertQA MM", 23.5, "accuracy"),
-                    new BenchmarkResult("OmniDocBench 1.5", 0.290, "average edit distance (lower is better)"),
-                    new BenchmarkResult("CoVoST", 33.47, "score"),
-                    new BenchmarkResult("FLEURS", 0.09, "error rate (lower is better)"),
-                    new BenchmarkResult("MRCR v2, 8-needle, 128K", 19.1, "average"),
-                ])),
+            ScoreIsBenchmarked: false),
 
         new(
             Id: "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_k_m.gguf",
@@ -4215,4 +3106,23 @@ public static class BrowserModelCatalog
             ScoreIsBenchmarked: true,
             ScoreSource: "Open LLM Leaderboard v2 average for Qwen/Qwen2.5-0.5B-Instruct (base checkpoint). This ONNX build is converted or quantized and was not measured itself."),
     ];
+
+    /// <summary>
+    /// The models the picker lists by default, with the published benchmark results of each model from the
+    /// TNagy.AIRuntime package (<c>PublishedResultCatalog</c>).
+    /// </summary>
+    public static IReadOnlyList<BrowserModelDescriptor> Default { get; } = Curated.Select(WithPublishedResults).ToList();
+
+    private static BrowserModelDescriptor WithPublishedResults(BrowserModelDescriptor model)
+    {
+        var published = Published.For(model.Id);
+        if (published is null)
+        {
+            return model;
+        }
+        var results = published.Results
+            .Select(result => new BenchmarkResult(result.Benchmark, result.Score, result.Metric, result.Setting))
+            .ToList();
+        return model with { Benchmarks = new ModelBenchmarks(published.Source, results) };
+    }
 }
