@@ -3,7 +3,7 @@
   <!-- Central package management: every package version is set here, and the projects reference packages without a version. -->
   <PropertyGroup>
     <!-- The TNagy.AIRuntime version that carries the published model results (Data/published-results.json). -->
-    <TNagyAIRuntimeVersion>0.0.0.27</TNagyAIRuntimeVersion>
+    <TNagyAIRuntimeVersion>0.0.0.32</TNagyAIRuntimeVersion>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <CentralPackageTransitivePinningEnabled>false</CentralPackageTransitivePinningEnabled>
   </PropertyGroup>
