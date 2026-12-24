@@ -3,9 +3,9 @@
   <!-- Central package management: every package version is set here, and the projects reference packages without a version. -->
   <PropertyGroup>
     <!-- The TNagy.AIRuntime version that carries the published model results (Data/published-results.json).
-         Use 0.0.0.41. Version 0.1.0 is NOT a valid target: it was published in error, and it does not build
-         against this project (the Benchmarks namespace and PublishedResultCatalog are missing). Ignore it. -->
-    <TNagyAIRuntimeVersion>0.0.0.43</TNagyAIRuntimeVersion>
+         Always use the latest 0.0.0.X build. Version 0.1.0 is NOT a valid target: it was published in error,
+         and it does not build against this project (the Benchmarks namespace and PublishedResultCatalog are missing). Ignore it. -->
+    <TNagyAIRuntimeVersion>0.0.0.44</TNagyAIRuntimeVersion>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <CentralPackageTransitivePinningEnabled>false</CentralPackageTransitivePinningEnabled>
   </PropertyGroup>
