@@ -1,0 +1,85 @@
+@implements IDisposable
+@inject IMcpServers Mcp
+
+<section class="bm-endpoints" aria-labelledby="bm-mcp-title">
+    <h3 id="bm-mcp-title">MCP servers</h3>
+    <p class="bm-muted">
+        Add a server that speaks the Model Context Protocol over Streamable HTTP. Its tools are then offered to the chat, next to the
+        model's own tools. The key stays in this tab's memory and is never saved.
+    </p>
+
+    @if (Mcp.Servers.Count > 0)
+    {
+        <ul class="bm-endpoint-list">
+            @foreach (var state in Mcp.Servers)
+            {
+                <li>
+                    <div>
+                        <strong>@state.Server.Name</strong>
+                        <span class="bm-muted">@state.Server.Url</span>
+                        @if (state.Error is not null)
+                        {
+                            <span class="bm-error">@state.Error</span>
+                        }
+                        else
+                        {
+                            <span class="bm-muted">@state.Tools.Count tools@(state.Tools.Count > 0 ? ": " + string.Join(", ", state.Tools.Select(tool => tool.Name)) : string.Empty)</span>
+                        }
+                    </div>
+                    <button type="button" class="bm-button" @onclick="() => Remove(state.Server.Id)">Remove</button>
+                </li>
+            }
+        </ul>
+    }
+
+    <form class="bm-endpoint-form" @onsubmit="AddAsync" @onsubmit:preventDefault>
+        <label>Name <input type="text" @bind="_name" placeholder="Docs" /></label>
+        <label>Server URL <input type="url" @bind="_url" placeholder="https://example.test/mcp" required /></label>
+        <label>API key <input type="password" @bind="_apiKey" autocomplete="off" placeholder="Optional" /></label>
+        <button type="submit" class="bm-button bm-primary" disabled="@_busy">
+            @(_busy ? "Connecting…" : "Add server")
+        </button>
+    </form>
+
+    @if (_error is not null)
+    {
+        <p class="bm-error" role="alert">@_error</p>
+    }
+</section>
+
+@code {
+    private string _name = string.Empty;
+    private string _url = string.Empty;
+    private string _apiKey = string.Empty;
+    private string? _error;
+    private bool _busy;
+
+    protected override void OnInitialized() => Mcp.Changed += OnChanged;
+
+    public void Dispose() => Mcp.Changed -= OnChanged;
+
+    private void OnChanged(object? sender, EventArgs e) => InvokeAsync(StateHasChanged);
+
+    private async Task AddAsync()
+    {
+        _busy = true;
+        _error = null;
+        try
+        {
+            await Mcp.AddAsync(_name, _url, _apiKey);
+            _name = string.Empty;
+            _url = string.Empty;
+            _apiKey = string.Empty;
+        }
+        catch (ArgumentException exception)
+        {
+            _error = exception.Message;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private void Remove(string serverId) => Mcp.Remove(serverId);
+}

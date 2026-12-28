@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using TNagy.Blazor.BrowserAI.Mcp;
 using TNagy.Blazor.BrowserAI.Providers;
 using TNagy.Blazor.BrowserAI.Runtime;
 
@@ -35,6 +36,7 @@ public static class BrowserModelServiceCollectionExtensions
         services.TryAddScoped<IBrowserAiRuntime, BrowserAiRuntime>();
         services.TryAddScoped<IBrowserModelService, BrowserModelService>();
         services.TryAddScoped<IOpenAiEndpoints, OpenAiEndpointRegistry>();
+        services.TryAddScoped<IMcpServers, McpServerRegistry>();
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IBrowserRuntimeProvider, PromptApiRuntimeProvider>());
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IBrowserRuntimeProvider, WebLlmRuntimeProvider>());
         services.TryAddEnumerable(ServiceDescriptor.Scoped<IBrowserRuntimeProvider, TransformersRuntimeProvider>());

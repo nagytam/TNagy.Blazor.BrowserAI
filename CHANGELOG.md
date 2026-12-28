@@ -7,6 +7,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- MCP server support. `IMcpServers` connects to Model Context Protocol servers over Streamable HTTP (protocol 2025-06-18),
+  lists their tools and offers them to the chat as `IBrowserTool`s next to the model's own tools. The tool names are the server's
+  name and the tool's name, made unique and limited to letters, digits and underscores. A server's API key is kept in memory for
+  the session only, and an address with a user name, query or fragment is refused. Tool results are cut at 8000 characters.
+- `McpServers` component, shown under the endpoint list in `BrowserAiPanel`, lists the servers and their tools, and adds or removes one.
 - Several models run at the same time. `LoadAlongsideAsync` keeps the models already loaded, from any runtime or endpoint.
   `GetMemoryUsageAsync()` sums the declared memory of the loaded models against the budget, and reports how many models are
   not counted. `LoadedChanged` is raised whenever the loaded set changes.
