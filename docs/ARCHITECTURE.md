@@ -19,7 +19,8 @@
 1. **Models and providers** (`Models/`, `Providers/`): descriptors, the catalog, one `IBrowserRuntimeProvider` per runtime
    that decides whether it can run on this device. Pure logic, no JS.
 2. **Runtime services** (`Runtime/`): `BrowserModelService` lists, loads and unloads models; `BrowserMemoryPolicy` checks memory;
-   `OpenAiEndpointRegistry` manages endpoints. `BrowserAiRuntime` is the only class that talks to JavaScript.
+   `OpenAiEndpointRegistry` manages endpoints; `McpServerRegistry` connects to MCP servers over Streamable HTTP and offers their
+   tools as `IBrowserTool`s (`Mcp/`). `BrowserAiRuntime` is the only class that talks to JavaScript.
 3. **Chat** (`Chat/`): `BrowserChatSession` runs the tool loop; `ToolCallProtocol` parses text `<tool_call>` blocks so tool use
    does not depend on any runtime's API.
 4. **UI** (`Components/`): Razor components over the services. `BrowserAiPanel` wraps each section in `BrowserAiSection`, an
@@ -27,7 +28,7 @@
 5. **Browser code** (`wwwroot/`): `ai-browser-models.js` (main thread, Prompt API) and a Web Worker for WebLLM, Transformers.js,
    LiteRT-LM, wllama and WebNN.
 
-Extension points: `IBrowserRuntimeProvider` (new runtime status), `IBrowserTool` (new tools), `IOpenAiEndpoints`.
+Extension points: `IBrowserRuntimeProvider` (new runtime status), `IBrowserTool` (new tools), `IOpenAiEndpoints`, `IMcpServers`.
 
 ## Threading
 
@@ -40,6 +41,9 @@ to call from more than one continuation at a time:
 - **`OpenAiEndpointRegistry`.** The endpoint list is guarded by a lock and is never held across an await. A refresh works on a
   snapshot, so adding or removing an endpoint during a listing is safe. Each endpoint's result is read and written under its own
   lock.
+- **`McpServerRegistry`.** Like the endpoint registry: a lock guards the list and is never held across an await. Tool names are
+  assigned under the lock, so two servers cannot get the same name. A chat takes the MCP tools when it attaches; a change while the
+  conversation has messages is shown as pending until the chat is cleared.
 - **`BrowserChatSession`.** `SendAsync` calls run one at a time (`_sendGate`), so messages from two sends cannot interleave.
   `Messages` returns a snapshot.
 - **`BrowserModelInstance` and `OpenAiModelInstance`.** Each serialises its own generations with a gate.

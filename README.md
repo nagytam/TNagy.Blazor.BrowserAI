@@ -15,6 +15,8 @@ Supported runtimes:
 | WebNN (experimental) | ONNX models | `navigator.ml` |
 | OpenAI-compatible endpoints | Any model the endpoint lists | CORS on the endpoint |
 
+MCP servers (Streamable HTTP) add tools to the chat, next to the model's own tools. See `IMcpServers`.
+
 ## Supported interfaces
 
 The runtimes use these browser interfaces. `GetHardwareAsync` and the device page report which ones the visitor's browser has.
@@ -164,7 +166,7 @@ Then open the address it prints (`http://localhost:5040` by default). The pages 
 | `/model-picker` | `BrowserModelPicker` |
 | `/device-capabilities` | `BrowserDeviceCapabilities` |
 | `/feature-tile` | `BrowserFeatureTile`, in each state |
-| `/endpoints` | `OpenAiEndpoints` |
+| `/endpoints` | `OpenAiEndpoints`, and `McpServers` |
 | `/capabilities` | `BrowserModelCapabilitiesView` |
 | `/chat` | `BrowserChat`, with a custom tool |
 | `/section` | `BrowserAiSection` and its error boundary |

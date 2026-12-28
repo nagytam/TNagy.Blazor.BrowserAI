@@ -1,6 +1,7 @@
 @implements IDisposable
 @inject IBrowserModelService Models
 @inject BrowserModelOptions Options
+@inject IMcpServers Mcp
 
 <section class="bm-chat" aria-labelledby="bm-chat-title">
     <div class="bm-header">
@@ -56,6 +57,11 @@
             <p class="bm-muted">@_instance?.Model.Name is answering…</p>
         }
 
+        @if (_toolsChanged)
+        {
+            <p class="bm-muted">The MCP tools changed. Clear the chat to offer the new tools to the model.</p>
+        }
+
         @if (_error is not null)
         {
             <p class="bm-error" role="alert">@_error</p>
@@ -80,7 +86,10 @@
     /// <summary>The system prompt sent before every conversation. Tool instructions are added after it.</summary>
     [Parameter] public string? SystemPrompt { get; set; }
 
-    /// <summary>The tools to offer. Null uses <see cref="BrowserModelOptions.Tools"/>.</summary>
+    /// <summary>
+    /// The tools to offer. Null uses <see cref="BrowserModelOptions.Tools"/> and the tools of the connected MCP servers. A list
+    /// given here is offered as it is, without the MCP tools.
+    /// </summary>
     [Parameter] public IReadOnlyList<IBrowserTool>? Tools { get; set; }
 
     // The model the visitor picked in the chooser. Null means the chat follows the current model.
@@ -92,10 +101,14 @@
     private string? _error;
     private bool _busy;
 
+    // The MCP tools changed while the conversation had messages. The session keeps its tool list until the chat is cleared.
+    private bool _toolsChanged;
+
     protected override void OnInitialized()
     {
         Models.CurrentChanged += OnCurrentChanged;
         Models.LoadedChanged += OnLoadedChanged;
+        Mcp.Changed += OnMcpChanged;
         Attach(Target());
     }
 
@@ -103,8 +116,25 @@
     {
         Models.CurrentChanged -= OnCurrentChanged;
         Models.LoadedChanged -= OnLoadedChanged;
+        Mcp.Changed -= OnMcpChanged;
         _cancel?.Cancel();
     }
+
+    private void OnMcpChanged(object? sender, EventArgs e) => InvokeAsync(() =>
+    {
+        // An empty conversation takes the new tools at once. A conversation with messages keeps its tools, so the model's
+        // earlier tool calls still match what it was offered; the new tools come with the next cleared chat.
+        if (!_busy && _session?.Messages.Count is null or 0)
+        {
+            Attach(_instance, force: true);
+        }
+        else
+        {
+            _toolsChanged = true;
+        }
+
+        StateHasChanged();
+    });
 
     private void OnCurrentChanged(object? sender, EventArgs e) => InvokeAsync(() =>
     {
@@ -135,9 +165,9 @@
         Attach(Target());
     }
 
-    private void Attach(IBrowserModelInstance? instance)
+    private void Attach(IBrowserModelInstance? instance, bool force = false)
     {
-        if (ReferenceEquals(instance, _instance))
+        if (!force && ReferenceEquals(instance, _instance))
         {
             return;
         }
@@ -150,13 +180,35 @@
         _instance = instance;
         _session = instance is null
             ? null
-            : new BrowserChatSession(instance, Tools ?? Options.Tools, SystemPrompt);
+            : new BrowserChatSession(instance, OfferedTools(), SystemPrompt);
         if (_session is not null)
         {
             _session.Changed += OnSessionChanged;
         }
 
         _error = null;
+        _toolsChanged = false;
+    }
+
+    private IReadOnlyList<IBrowserTool> OfferedTools()
+    {
+        if (Tools is not null)
+        {
+            return Tools;
+        }
+
+        // The chat refuses two tools with one name, so an MCP tool whose name a local tool already has is left out.
+        var offered = new List<IBrowserTool>(Options.Tools);
+        var names = offered.Select(tool => tool.Name).ToHashSet(StringComparer.Ordinal);
+        foreach (var tool in Mcp.Tools)
+        {
+            if (names.Add(tool.Name))
+            {
+                offered.Add(tool);
+            }
+        }
+
+        return offered;
     }
 
     private void OnSessionChanged(object? sender, EventArgs e) => StateHasChanged();
@@ -214,5 +266,11 @@
     {
         _session?.Clear();
         _error = null;
+
+        // A cleared chat starts again with the current tools, so the new MCP tools are offered from here.
+        if (_toolsChanged)
+        {
+            Attach(_instance, force: true);
+        }
     }
 }

@@ -1,14 +1,21 @@
 @page "/endpoints"
 
-<PageTitle>OpenAiEndpoints</PageTitle>
+<PageTitle>OpenAiEndpoints and MCP servers</PageTitle>
 
-<h1>OpenAiEndpoints</h1>
+<h1>OpenAiEndpoints and MCP servers</h1>
 <p>
     Adds an OpenAI-compatible endpoint, such as a hosted API or a local server, and lists its models next to the browser models.
     The endpoint must allow requests from this origin (CORS). The API key is kept in memory for the visitor's session only.
 </p>
 
 <OpenAiEndpoints />
+
+<McpServers />
+
+<p class="demo-note">
+    For an MCP test, run a server that speaks Streamable HTTP and add its <code>/mcp</code> URL. Its tools are offered to the chat
+    on the home page, from the next conversation.
+</p>
 
 <p class="demo-note">
     For a local test, run any server that speaks the OpenAI API (for example Ollama with its <code>/v1</code> endpoint) and add
